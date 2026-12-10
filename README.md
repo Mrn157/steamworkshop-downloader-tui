@@ -21,4 +21,7 @@ Plans:
 - [ ] Finish game presets goals
    - [ ] Project Zomboid
    - [ ] Black Ops 3
+- [ ] Operating System Support
+    - [ ] Linux
+    - [ ] Windows
 
