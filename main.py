@@ -43,7 +43,8 @@ while True:
     for folder in mod_directory.iterdir():
         if folder.is_dir():
             mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
-            shutil.move(mod_directory, mod_destination)
+            mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
+            shutil.move(mod_subdirectory, mod_destination)
 
 # Remove temporary folder
 shutil.rmtree(staging_directory)
