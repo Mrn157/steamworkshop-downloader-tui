@@ -1,5 +1,7 @@
 # For running terminal commands
 import subprocess
+import shutil
+from pathlib import Path
 
 print("=== Steam Workshop Downloader ===")
 
@@ -27,6 +29,12 @@ while True:
         workshopid = input("Enter Workshop ID: ")
         directory = input("Download Location: ")
 
-
+    # REMEMBER: Path(directory) turns it into a folder object, expanduser() turns the path into the whole path.
+    game_directory = Path(directory).expanduser()
+    staging_directory = game_directory / ".steamcmdtmp"
     # This does the steacmd commands so you do not have to keep going
-    subprocess.run(["steamcmd", "+force_install_dir", directory, "+login", "anonymous", "+workshop_download_item", str(appid), str(workshopid), "+quit"])
+    subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appid), str(workshopid), "+quit"])
+
+
+    # Remove temporary folder
+    shutil.rmtree(staging_directory)
