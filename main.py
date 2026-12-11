@@ -5,34 +5,42 @@ from pathlib import Path
 
 print("=== Steam Workshop Downloader ===")
 
+# This is a temporary folder, where steamcmd downloads things to.
+staging_directory = Path("~/.cache").expanduser() / ".steamcmdtmp"
+
 # Loop program
 while True:
     # Ask for these for these two: appID = game, workshopID = mod
-
-    game = input("Choose one PZ/BO3/Custom: ")
-    if game == "PZ":
+    print("What do you want to do?")
+    print("1: Project Zomboid")
+    print("2: Call of Duty: Black Ops 3")
+    print("3: Other")
+    print("4: Quit")
+    game = input("Choose one 1/2/3/4: ")
+    if game == "1":
         print("You have chosen Project Zomboid.")
         # AppID of the game
         appid = 108600
         directory = input("Enter the path to the Zomboid folder location: ")
         workshopid = input("Enter Workshop ID: ")
-    elif game == "BO3":
+    elif game == "2":
         print("You have chosen Call of Duty: Black Ops 3.")
         # AppID of the game
         appid = 311210
         directory = input("Enter the path to the BO3 folder location: ")
         workshopid = input("Enter Workshop ID: ")
-    else:
+    elif game == "3":
         print("Custom has been chosen.")
         appid = input("Enter AppID: ")
         workshopid = input("Enter Workshop ID: ")
         directory = input("Download Location: ")
+    else:
+        print("Exiting...")
+        break
 
     # REMEMBER: Path(directory) turns it into a folder object, expanduser() turns the path into the whole path.
     # E.G ~/Zomboid would be /home/mrn1/Zomboid without it, steam will think ~/Downloads are two folders: "~" and "Downloads"
     game_directory = Path(directory).expanduser() # EX: /home/mrn1/Zomboid
-    # This is a temporary folder, where steamcmd downloads things to.
-    staging_directory = game_directory / ".steamcmdtmp"
 
 
     # Python executes this command
@@ -46,5 +54,6 @@ while True:
             mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
             shutil.move(mod_subdirectory, mod_destination)
 
-# Remove temporary folder
-shutil.rmtree(staging_directory)
+if staging_directory.exists():
+    # Remove temporary folder
+    shutil.rmtree(staging_directory)
