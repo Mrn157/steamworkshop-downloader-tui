@@ -2,8 +2,7 @@
 
 ## Description
 
-A TUI Steam Workshop Downloader for terminals. I will focus on making it a general
-workshop downloader first and then adding presets for games such Project Zomboid.
+A TUI Steam Workshop Downloader for terminals. I will be learning how to code for what I want in this project. I will start off with making it a CLI first then convert it into a TUI version.
 
 ## Why?
 
@@ -14,14 +13,20 @@ Downloader only tool so it can be used not just by people who want a terminal to
 Workshop Downloade tool like mine for some reason, but for also to avoid a scenario where a person
 stumbles upon my tool but is disappointed when they find out its a Project Zomboid exclusive tool.
 
-Plans:
+To-do List :
 
 - [x] Basic Steam Workshop Downloader
 - [ ] Make it a TUI
 - [ ] Finish game presets goals
    - [ ] Project Zomboid
+       - [ ] Find mod dependencies
    - [ ] Black Ops 3
+       - [ ] Differentiate mods and usermaps
 - [ ] Operating System Support
     - [ ] Linux
     - [ ] Windows
 - [ ] Update Feature
+  
+(Disclaimer: Things in the To-do list can have things removed, added, or modified. This is not final.)
+
+
