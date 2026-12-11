@@ -26,6 +26,7 @@ To-do List :
     - [ ] Linux
     - [ ] Windows
 - [ ] Update Feature
+- [ ] A feature where a file can be read by the program that automates downloading multiple mods
   
 (Disclaimer: Things in the To-do list can have things removed, added, or modified. This is not final.)
 
