@@ -38,7 +38,7 @@ while True:
         print("Exiting...")
         break
 
-    # REMEMBER: Path(directory) turns it into a folder object, expanduser() turns the path into the whole path.
+    # REMEMBER: Path(directory) turns it into a smart object, expanduser() turns a path that uses ~ into the whole path.
     # E.G ~/Zomboid would be /home/mrn1/Zomboid without it, steam will think ~/Downloads are two folders: "~" and "Downloads"
     game_directory = Path(directory).expanduser() # EX: /home/mrn1/Zomboid
 
@@ -48,12 +48,15 @@ while True:
 
     mod_directory = staging_directory / "steamapps" / "workshop" / "content" / str(appid) / str(workshopid) / "mods"
 
+    # Remember: Iterdir creates smart objects of all top level files and subdirectories
     for folder in mod_directory.iterdir():
+        # Remember: is_dir() is used to check whether a given path actually points to a directory
         if folder.is_dir():
             mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
             mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
             shutil.move(mod_subdirectory, mod_destination)
 
+# Remember: this is like is_dir() but instead of just a directory it can be either a directory or a file
 if staging_directory.exists():
     # Remove temporary folder
     shutil.rmtree(staging_directory)
