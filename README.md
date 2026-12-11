@@ -16,7 +16,7 @@ stumbles upon my tool but is disappointed when they find out its a Project Zombo
 
 Plans:
 
-- [ ] Basic Steam Workshop Downloader
+- [x] Basic Steam Workshop Downloader
 - [ ] Make it a TUI
 - [ ] Finish game presets goals
    - [ ] Project Zomboid
