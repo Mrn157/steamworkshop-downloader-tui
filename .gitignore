@@ -1,3 +1,4 @@
+# This basically tells Git not to track any of these files. They are temporary
 .venv/
 __pycache__/
 *.pyc
