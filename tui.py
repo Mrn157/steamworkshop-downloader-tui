@@ -21,7 +21,7 @@ class UpdateChecker(Static):
     def compose(self):
         with Vertical():
             yield Static("Up to date")
-            yield Static("Outdated")
+            yield Static("Out of date")
             yield Static("Up to date")
 
 
@@ -54,6 +54,18 @@ class WorkshopTUI(App):
 
     /* # = An id */
 
+    #column_headers {
+        /* height: 1fr;  Remember to learn the how Xfr works */
+        height: auto; /* Remember auto in this case does like the bare-minimum height that column_headers fits */
+        border-bottom: solid grey;
+    }
+
+    /* . = classes */
+
+    .header-column {
+        width: 1fr;
+    }
+
     #installedbar {
         height: auto;
     }
@@ -79,6 +91,13 @@ class WorkshopTUI(App):
         yield Header()
         yield Footer()
 
+        yield Horizontal(
+            Static("Name", classes="header-column"),
+            Static("Status", classes="header-column"),
+            Static("File Size", classes="header-column"),
+            id="column_headers"
+        )
+
         # Mockup
         with Vertical():
             with Horizontal():
@@ -86,7 +105,7 @@ class WorkshopTUI(App):
                 yield UpdateChecker()
                 yield ModSize()
             with Vertical(id="installedbar"):
-                yield Static("3 mods installed. 1 mod outdated.")
+                yield Static("3 mods installed. 1 mod out of date.")
 
 if __name__ == "__main__":
     WorkshopTUI().run()
