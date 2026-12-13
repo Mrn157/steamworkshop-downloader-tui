@@ -1,5 +1,9 @@
 # SteamWorkshop-Downloader-tui
 
+## UI Mockup Sketch
+
+The image below shows the targeted design of the TUI. It has yet to function.
+
 ![UI Sketch](https://i.ibb.co/TJk5ZhR/image.png)
 
 ## Description
