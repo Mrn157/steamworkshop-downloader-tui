@@ -1,6 +1,6 @@
 # SteamWorkshop-Downloader-tui
 
-![UI Sketch(https://i.ibb.co/DHLVzcmx/autodraw-12-11-2026.png)]
+![UI Sketch[](https://i.ibb.co/DHLVzcmx/autodraw-12-11-2026.png)
 
 ## Description
 
