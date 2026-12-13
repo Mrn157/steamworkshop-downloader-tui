@@ -2,6 +2,10 @@ from textual.app import App
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Footer, Header, Static
 
+###########
+# WIDGETS #
+###########
+
 class InstalledMods(Static):
     """Mockup. Will become the the list to show mods installed."""
 
@@ -10,6 +14,15 @@ class InstalledMods(Static):
             yield Static("Common Sense")
             yield Static("Has Been Read")
             yield Static("SpawnSelector")
+
+class UpdateChecker(Static):
+    """Mockup. Can become the the list to show status of wheter a mod is outdated maybe if possible."""
+
+    def compose(self):
+        with Vertical():
+            yield Static("Up to date")
+            yield Static("Outdated")
+            yield Static("Up to date")
 
 
 class ModSize(Static):
@@ -21,7 +34,9 @@ class ModSize(Static):
             yield Static("2MB")
             yield Static("3MB")
 
-
+#######
+# APP #
+#######
 
 class WorkshopTUI(App):
     TITLE = "Steam Workshop Downloader TUI by Mrn1"
@@ -40,7 +55,6 @@ class WorkshopTUI(App):
     /* # = An id */
 
     #installedbar {
-        border-bottom: solid gray;
         height: auto;
     }
 
@@ -48,6 +62,10 @@ class WorkshopTUI(App):
 
     InstalledMods {
        width: 1fr;
+    }
+
+    UpdateChecker {
+        width: 1fr;
     }
 
     ModSize {
@@ -63,11 +81,12 @@ class WorkshopTUI(App):
 
         # Mockup
         with Vertical():
-            with Vertical(id="installedbar"):
-                yield Static("3 mods installed")
             with Horizontal():
                 yield InstalledMods()
+                yield UpdateChecker()
                 yield ModSize()
+            with Vertical(id="installedbar"):
+                yield Static("3 mods installed. 1 mod outdated.")
 
 if __name__ == "__main__":
     WorkshopTUI().run()
