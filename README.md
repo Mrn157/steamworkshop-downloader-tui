@@ -1,5 +1,7 @@
 # SteamWorkshop-Downloader-tui
 
+![UI Sketch(https://i.ibb.co/DHLVzcmx/autodraw-12-11-2026.png)]
+
 ## Description
 
 A TUI Steam Workshop Downloader for terminals. I will be learning how to code for what I want in this project. I will start off with making it a CLI first then convert it into a TUI version.
@@ -29,5 +31,4 @@ To-do List :
 - [ ] A feature where a file can be read by the program that automates downloading multiple mods
   
 (Disclaimer: Things in the To-do list can have things removed, added, or modified. This is not final.)
-
 
