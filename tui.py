@@ -1,8 +1,27 @@
 from textual.app import App
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Footer, Header, Static
+
 class InstalledMods(Static):
     """Mockup. Will become the the list to show mods installed."""
+
+    def compose(self):
+        with Vertical():
+            yield Static("Common Sense")
+            yield Static("Has Been Read")
+            yield Static("SpawnSelector")
+
+
+class ModSize(Static):
+    """Mockup. Can become the the list to size of the installed mod maybe if possible."""
+
+    def compose(self):
+        with Vertical():
+            yield Static("4MB")
+            yield Static("2MB")
+            yield Static("3MB")
+
+
 
 class WorkshopTUI(App):
     TITLE = "Steam Workshop Downloader TUI by Mrn1"
@@ -17,9 +36,22 @@ class WorkshopTUI(App):
     ]
 
     CSS = """
+
+    /* # = An id */
+
     #installedbar {
         border-bottom: solid gray;
         height: auto;
+    }
+
+    /* No # = A class */
+
+    InstalledMods {
+       width: 1fr;
+    }
+
+    ModSize {
+        width: 1fr;
     }
 
 
@@ -32,11 +64,10 @@ class WorkshopTUI(App):
         # Mockup
         with Vertical():
             with Vertical(id="installedbar"):
-                yield Static("Installed Mods")
-            with Vertical():
-                yield Static("Common Sense")
-                yield Static("Has Been Read")
-                yield Static("Simple Admin Menu")
+                yield Static("3 mods installed")
+            with Horizontal():
+                yield InstalledMods()
+                yield ModSize()
 
 if __name__ == "__main__":
     WorkshopTUI().run()
