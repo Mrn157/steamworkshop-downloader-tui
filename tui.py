@@ -5,10 +5,12 @@ class WorkshopTUI(App):
     TITLE = "Steam Workshop Downloader TUI by Mrn1"
 
     BINDINGS = [
-        # For Mockup
-        ("S", "placeholder", "Search Steam Workshop"),
-        ("C", "placeholder2", "Open Configuration Menu"),
+        # Mockup UI
+        ("S", "placeholder", "Search steam workshop"),
+        ("C", "placeholder2", "Open configuration menu"),
         ("G", "placeholder3", "Change Game"),
+        ("g", "placeholder4", "Update package"),
+        ("x", "placeholder5", "Uninstall package"),
     ]
 
     def compose(self):
