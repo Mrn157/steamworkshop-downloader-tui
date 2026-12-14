@@ -1,3 +1,5 @@
+from pathlib import Path
+import shutil
 from textual.app import App
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Footer, Header, Static, Input, DataTable
@@ -178,9 +180,10 @@ class WorkshopTUI(App):
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
         modtable.add_columns("Mod Name", "Version", "Status", "File Size")
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
-        modtable.add_row("Common Sense", "1.0.7", "Up to date", "4.104MB")
-        modtable.add_row("Has Been Read", "1.2.5", "Up to date", "2.421MB")
-        modtable.add_row("Spawn Selector", "2.1.0", "Up to date", "3.963MB")
+
+        mods_dir = Path("~/Zomboid/mods").expanduser()
+        for folder in mods_dir.iterdir():
+            modtable.add_row(folder.name, "-", "-", "-")
 
 
 
