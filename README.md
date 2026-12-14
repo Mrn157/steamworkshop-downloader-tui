@@ -36,3 +36,9 @@ To-do List :
   
 (Disclaimer: Things in the To-do list can have things removed, added, or modified. This is not final.)
 
+## AI Disclosure
+
+I have used AI for guided learning. To be clear, I have used it as a tutor, I have not copy pasted
+any AI code in my project. For example, I can ask it how to do something, but I cannot copy-paste
+their code to my project. I learn how their solution works. I have also used AI for help in fixing
+bugs or unwanted actions.
