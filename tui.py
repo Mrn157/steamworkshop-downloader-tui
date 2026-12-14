@@ -1,13 +1,15 @@
 from textual.app import App
 from textual.containers import Horizontal, Vertical
-from textual.widgets import Button, Footer, Header, Static, Input
+from textual.widgets import Button, Footer, Header, Static, Input, DataTable
 
 ###########
 # WIDGETS #
 ###########
 
+'''
+
 class InstalledMods(Static):
-    """Mockup. Will become the the list to show mods installed."""
+    """Mockup. Can become the the list to show mods installed if possible."""
 
     def compose(self):
         with Vertical():
@@ -35,6 +37,7 @@ class UpdateChecker(Static):
             yield Static("Up to date")
 
 
+
 class SizeChecker(Static):
     """Mockup. Can become the the list to size of the installed mod maybe if possible."""
 
@@ -43,8 +46,7 @@ class SizeChecker(Static):
             yield Static("4MB")
             yield Static("2MB")
             yield Static("3MB")
-
-    # Use datatable for endgame
+'''
 
 #######
 # APP #
@@ -126,12 +128,18 @@ class WorkshopTUI(App):
         height: auto;
     }
 
+    DataTable {
+        height: 1fr;
+    }
+
 
     """
 
     def compose(self):
         yield Header()
         yield Footer()
+
+        '''
 
         # Header
 
@@ -150,6 +158,9 @@ class WorkshopTUI(App):
                 yield VersionChecker()
                 yield UpdateChecker()
                 yield SizeChecker()
+        '''
+
+        yield DataTable()
 
         yield Static("Enter a workshop item ID or link:")
 
@@ -161,6 +172,15 @@ class WorkshopTUI(App):
         with Static(id="installedbar"):
             yield Static("Project Zomboid | ID: 108600",classes="gameinfo")
             yield Static("3 mods installed. 1 mod out of date.",classes="modsituation")
+
+    # I thought of def compose being a cup while def on_mount is the juice
+    def on_mount(self):
+        modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
+        modtable.add_columns("Mod Name", "Version", "Status", "File Size")
+        modtable.cursor_type = "row" # Remember to make the cursor select the whole row
+        modtable.add_row("Common Sense", "1.0.7", "Up to date", "4.104MB")
+        modtable.add_row("Has Been Read", "1.2.5", "Up to date", "2.421MB")
+        modtable.add_row("Spawn Selector", "2.1.0", "Up to date", "3.963MB")
 
 
 
