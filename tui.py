@@ -108,6 +108,10 @@ class WorkshopTUI(App):
         width: 1fr;
     }
 
+    #Downloader {
+        height: auto;
+    }
+
 
     """
 
@@ -115,16 +119,8 @@ class WorkshopTUI(App):
         yield Header()
         yield Footer()
 
-
-        yield Static("Enter a workshop item ID or link:")
-
-        with Horizontal():
-            yield Input(placeholder="Enter Here..", id="DownloaderInput")
-            yield Button("Download")
-
-
         yield Horizontal(
-            Static("Name", classes="header-column"),
+            Static("Mod Name", classes="header-column"),
             Static("Status", classes="header-column"),
             Static("File Size", classes="header-column"),
             id="column_headers"
@@ -137,9 +133,17 @@ class WorkshopTUI(App):
                 yield UpdateChecker()
                 yield ModSize()
 
+        yield Static("Enter a workshop item ID or link:")
+
+        with Horizontal(id="Downloader"):
+            yield Input(placeholder="Enter Here..", id="DownloaderInput")
+            yield Button("Download")
+
+
         with Static(id="installedbar"):
             yield Static("Project Zomboid | ID: 108600",classes="gameinfo")
             yield Static("3 mods installed. 1 mod out of date.",classes="modsituation")
+
 
 
 if __name__ == "__main__":
