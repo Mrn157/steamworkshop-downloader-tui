@@ -1,6 +1,6 @@
 from textual.app import App
 from textual.containers import Horizontal, Vertical
-from textual.widgets import Footer, Header, Static
+from textual.widgets import Button, Footer, Header, Static, Input
 
 ###########
 # WIDGETS #
@@ -34,6 +34,8 @@ class ModSize(Static):
             yield Static("2MB")
             yield Static("3MB")
 
+    # Use datatable for endgame
+
 #######
 # APP #
 #######
@@ -43,11 +45,11 @@ class WorkshopTUI(App):
 
     BINDINGS = [
         # Mockup UI
-        ("I", "placeholder", "Install a workshop item"),
-        ("C", "placeholder2", "Open configuration menu"),
-        ("G", "placeholder3", "Change Game"),
-        ("g", "placeholder4", "Update package"),
-        ("x", "placeholder5", "Uninstall package"),
+        ("B", "placeholder", "Browse to install a workshop item"),
+        ("c", "placeholder3", "Select game directory"),
+        ("G", "placeholder4", "Change Game"),
+        ("u", "placeholder5", "Update"),
+        ("x", "placeholder6", "Uninstall"),
     ]
 
     CSS = """
@@ -67,7 +69,19 @@ class WorkshopTUI(App):
     }
 
     #installedbar {
+        layout: horizontal;
         height: auto;
+        width: 1fr;
+    }
+
+    .gameinfo {
+        width: 1fr;
+    }
+
+    .modsituation {
+        text-align: right;
+        width: 1fr;
+
     }
 
     /* No # = A class */
@@ -84,12 +98,30 @@ class WorkshopTUI(App):
         width: 1fr;
     }
 
+    /* Root container */
+
+    Screen {
+        padding: 0 1;
+    }
+
+    #DownloaderInput {
+        width: 1fr;
+    }
+
 
     """
 
     def compose(self):
         yield Header()
         yield Footer()
+
+
+        yield Static("Enter a workshop item ID or link:")
+
+        with Horizontal():
+            yield Input(placeholder="Enter Here..", id="DownloaderInput")
+            yield Button("Download")
+
 
         yield Horizontal(
             Static("Name", classes="header-column"),
@@ -104,8 +136,11 @@ class WorkshopTUI(App):
                 yield InstalledMods()
                 yield UpdateChecker()
                 yield ModSize()
-            with Vertical(id="installedbar"):
-                yield Static("3 mods installed. 1 mod out of date.")
+
+        with Static(id="installedbar"):
+            yield Static("Project Zomboid | ID: 108600",classes="gameinfo")
+            yield Static("3 mods installed. 1 mod out of date.",classes="modsituation")
+
 
 if __name__ == "__main__":
     WorkshopTUI().run()
