@@ -4,7 +4,7 @@
 
 The image below shows the targeted design of the TUI. It has yet to function.
 
-![UI Sketch](https://i.ibb.co/TJk5ZhR/image.png)
+![UI Sketch](https://i.ibb.co/tPmYmj0P/image.png)
 
 ## Description
 
