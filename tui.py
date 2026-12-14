@@ -15,6 +15,16 @@ class InstalledMods(Static):
             yield Static("Has Been Read")
             yield Static("SpawnSelector")
 
+
+class VersionChecker(Static):
+    """Mockup. Can become the one that shows version of a mod if possible."""
+
+    def compose(self):
+        with Vertical():
+            yield Static("1.0.7")
+            yield Static("1.2.5")
+            yield Static("2.1.0")
+
 class UpdateChecker(Static):
     """Mockup. Can become the the list to show status of wheter a mod is outdated maybe if possible."""
 
@@ -25,7 +35,7 @@ class UpdateChecker(Static):
             yield Static("Up to date")
 
 
-class ModSize(Static):
+class SizeChecker(Static):
     """Mockup. Can become the the list to size of the installed mod maybe if possible."""
 
     def compose(self):
@@ -90,18 +100,22 @@ class WorkshopTUI(App):
        width: 1fr;
     }
 
+    VersionChecker {
+        width: 1fr;
+    }
+
     UpdateChecker {
         width: 1fr;
     }
 
-    ModSize {
+    SizeChecker {
         width: 1fr;
     }
 
     /* Root container */
 
     Screen {
-        padding: 0 1;
+        padding: 0 0;
     }
 
     #DownloaderInput {
@@ -119,8 +133,11 @@ class WorkshopTUI(App):
         yield Header()
         yield Footer()
 
+        # Header
+
         yield Horizontal(
             Static("Mod Name", classes="header-column"),
+            Static("Version", classes="header-column"),
             Static("Status", classes="header-column"),
             Static("File Size", classes="header-column"),
             id="column_headers"
@@ -130,8 +147,9 @@ class WorkshopTUI(App):
         with Vertical():
             with Horizontal():
                 yield InstalledMods()
+                yield VersionChecker()
                 yield UpdateChecker()
-                yield ModSize()
+                yield SizeChecker()
 
         yield Static("Enter a workshop item ID or link:")
 
