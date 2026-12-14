@@ -182,8 +182,10 @@ class WorkshopTUI(App):
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
 
         mods_dir = Path("~/Zomboid/mods").expanduser()
+
         for folder in mods_dir.iterdir():
-            modtable.add_row(folder.name, "-", "-", "-")
+            if folder.is_dir(): # Remember So only folders are listed
+                modtable.add_row(folder.name, "-", "-", "-")
 
 
 
