@@ -30,7 +30,7 @@ class VersionChecker(Static):
             yield Static("2.1.0")
 
 class UpdateChecker(Static):
-    """Mockup. Can become the the list to show status of wheter a mod is outdated maybe if possible."""
+    """Mockup. Can become the the list to show status of whether a mod is outdated maybe if possible."""
 
     def compose(self):
         with Vertical():
@@ -183,9 +183,15 @@ class WorkshopTUI(App):
 
         mods_dir = Path("~/Zomboid/mods").expanduser()
 
+        totalbytes = 0
         for folder in mods_dir.iterdir():
+            # For loop for calculating size
+            for item in folder.rglob("*"):
+                if item.is_file():
+                    totalbytes += item.stat().st_size # .st_size gets the size of a file in bytes
+
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(folder.name, "-", "-", "-")
+                modtable.add_row(folder.name, "-", "-", totalbytes)
 
 
 
