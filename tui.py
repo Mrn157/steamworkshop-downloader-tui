@@ -224,7 +224,7 @@ class WorkshopTUI(App):
             self.notify("ERROR: Enter a workshop ID", severity="error")
         else:
             self.notify(f"Attempting to download item with Workshop ID: {workshopID}.")
-            subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", "108600", str(workshopID), "+quit"])
+            subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", "108600", str(workshopID), "+quit"], capture_output=True)
 
         mod_directory = staging_directory / "steamapps" / "workshop" / "content" / "108600" / str(workshopID) / "mods"
         game_directory = Path("~/Zomboid").expanduser()
