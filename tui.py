@@ -8,6 +8,7 @@ from textual.widgets import Button, Footer, Header, Static, Input, DataTable
 
 # This is a temporary folder, where steamcmd downloads things to.
 staging_directory = Path("~/.cache").expanduser() / ".steamcmdtmp"
+mods_dir = Path("~/Zomboid/mods").expanduser()
 
 ###########
 # WIDGETS #
@@ -188,7 +189,6 @@ class WorkshopTUI(App):
         modtable.add_columns("Mod Name", "Version", "Status", "File Size")
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
 
-        mods_dir = Path("~/Zomboid/mods").expanduser()
 
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
@@ -225,6 +225,7 @@ class WorkshopTUI(App):
         else:
             self.notify(f"Attempting to download item with Workshop ID: {workshopID}.")
             subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", "108600", str(workshopID), "+quit"], capture_output=True)
+            self.refresh_table()
 
         mod_directory = staging_directory / "steamapps" / "workshop" / "content" / "108600" / str(workshopID) / "mods"
         game_directory = Path("~/Zomboid").expanduser()
@@ -236,7 +237,38 @@ class WorkshopTUI(App):
                 mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
                 shutil.move(mod_subdirectory, mod_destination)
 
+    # A custom method
+    def refresh_table(self):
+        self.query_one(DataTable).clear()
 
+        # Basically a copy of  what def on_mount(self): does, but this one does what the other does, but on command.
+        modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
+        modtable.add_columns("Mod Name", "Version", "Status", "File Size")
+        modtable.cursor_type = "row" # Remember to make the cursor select the whole row
+
+        for folder in mods_dir.iterdir():
+            # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
+            totalmod_bytes = 0
+            # For loop for calculating size
+            for item in folder.rglob("*"):
+                if item.is_file():
+                    totalmod_bytes += item.stat().st_size # .st_size gets the size of a file in bytes
+                    totalmod_mb = totalmod_bytes / (1024 * 1024)
+
+            modversion = "-"
+            for modinfo in folder.rglob("mod.info"):
+                if modinfo.exists():
+                    if modinfo.is_file():
+                        data = modinfo.read_text(errors="ignore") # to avoid crash from unrecognised symbols
+                        for line in data.splitlines():
+                            if line.startswith("modversion="):
+                                modversion = line.split("=", 1)[1]
+                                break
+
+
+
+            if folder.is_dir(): # Remember So only folders are listed
+                modtable.add_row(folder.name, modversion, "-", f"{totalmod_mb:.2f}MB")
 
 
 if __name__ == "__main__":
