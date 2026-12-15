@@ -241,9 +241,8 @@ class WorkshopTUI(App):
     def refresh_table(self):
         self.query_one(DataTable).clear()
 
-        # Basically a copy of  what def on_mount(self): does, but this one does what the other does, but on command.
+        # Basically this was copy of  what def on_mount(self): does, but this one does what the other does, but on command and also tweaked.
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
-        modtable.add_columns("Mod Name", "Version", "Status", "File Size")
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
 
         for folder in mods_dir.iterdir():
