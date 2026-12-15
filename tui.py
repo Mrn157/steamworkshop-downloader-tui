@@ -1,5 +1,7 @@
-from pathlib import Path
+import subprocess
 import shutil
+from pathlib import Path
+from textual import work
 from textual.app import App
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Footer, Header, Static, Input, DataTable
@@ -175,6 +177,8 @@ class WorkshopTUI(App):
             yield Static("Project Zomboid | ID: 108600",classes="gameinfo")
             yield Static("3 mods installed. 1 mod out of date.",classes="modsituation")
 
+    # Add this, without the next line, textual waits for on_mount to be finished before showing first frame
+    @work(thread=True)
     # I thought of def compose being a cup while def on_mount is the juice
     def on_mount(self):
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
@@ -207,6 +211,8 @@ class WorkshopTUI(App):
             if folder.is_dir(): # Remember So only folders are listed
                 modtable.add_row(folder.name, modversion, "-", f"{totalmod_mb:.2f}MB")
 
+    @work(thread=True)
+    # Nested code will run when the event, which is a Button being pressed occurs.
     def on_button_pressed(self, event: Button.Pressed):
         input_box = self.query_one("#DownloaderInput")
         workshopID = input_box.value.strip() # Add .strip() to avoid human input error
