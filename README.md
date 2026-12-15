@@ -1,10 +1,10 @@
 # SteamWorkshop-Downloader-tui
 
-## UI Mockup Sketch
+## Progress
 
-The image below shows the targeted design of the TUI. It has yet to function.
+The image below shows the progress of the TUI when this was commited. Some things has yet to function.
 
-![UI Sketch](https://i.ibb.co/tPmYmj0P/image.png)
+![UI Sketch](https://i.ibb.co/VYFpNS5q/Screenshot-from-2026-12-16-02-11-11.png)
 
 ## Description
 
