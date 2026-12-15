@@ -192,8 +192,20 @@ class WorkshopTUI(App):
                     totalmod_bytes += item.stat().st_size # .st_size gets the size of a file in bytes
                     totalmod_mb = totalmod_bytes / (1024 * 1024)
 
+            modversion = "-"
+            for modinfo in folder.rglob("mod.info"):
+                if modinfo.exists():
+                    if modinfo.is_file():
+                        data = modinfo.read_text(errors="ignore") # to avoid crash from unrecognised symbols
+                        for line in data.splitlines():
+                            if line.startswith("modversion="):
+                                modversion = line.split("=", 1)[1]
+                                break
+
+
+
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(folder.name, "-", "-", f"{totalmod_mb:.2f}MB")
+                modtable.add_row(folder.name, modversion, "-", f"{totalmod_mb:.2f}MB")
 
 
 
