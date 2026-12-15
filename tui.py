@@ -183,8 +183,8 @@ class WorkshopTUI(App):
 
         mods_dir = Path("~/Zomboid/mods").expanduser()
 
-        totalbytes = 0
         for folder in mods_dir.iterdir():
+            totalbytes = 0
             # For loop for calculating size
             for item in folder.rglob("*"):
                 if item.is_file():
