@@ -6,6 +6,9 @@ from textual.app import App
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Footer, Header, Static, Input, DataTable
 
+# This is a temporary folder, where steamcmd downloads things to.
+staging_directory = Path("~/.cache").expanduser() / ".steamcmdtmp"
+
 ###########
 # WIDGETS #
 ###########
@@ -216,10 +219,23 @@ class WorkshopTUI(App):
     def on_button_pressed(self, event: Button.Pressed):
         input_box = self.query_one("#DownloaderInput")
         workshopID = input_box.value.strip() # Add .strip() to avoid human input error
+
         if not workshopID:
             self.notify("ERROR: Enter a workshop ID", severity="error")
         else:
             self.notify(f"Attempting to download item with Workshop ID: {workshopID}.")
+            subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", "108600", str(workshopID), "+quit"])
+
+        mod_directory = staging_directory / "steamapps" / "workshop" / "content" / "108600" / str(workshopID) / "mods"
+        game_directory = Path("~/Zomboid").expanduser()
+        # Remember: Iterdir creates smart objects of all top level files and subdirectories
+        for folder in mod_directory.iterdir():
+            # Remember: is_dir() is used to check whether a given path actually points to a directory
+            if folder.is_dir():
+                mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
+                mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
+                shutil.move(mod_subdirectory, mod_destination)
+
 
 
 
