@@ -207,6 +207,14 @@ class WorkshopTUI(App):
             if folder.is_dir(): # Remember So only folders are listed
                 modtable.add_row(folder.name, modversion, "-", f"{totalmod_mb:.2f}MB")
 
+    def on_button_pressed(self, event: Button.Pressed):
+        input_box = self.query_one("#DownloaderInput")
+        workshopID = input_box.value.strip() # Add .strip() to avoid human input error
+        if not workshopID:
+            self.notify("ERROR: Enter a workshop ID", severity="error")
+        else:
+            self.notify(f"Attempting to download item with Workshop ID: {workshopID}.")
+
 
 
 if __name__ == "__main__":
