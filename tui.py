@@ -184,14 +184,16 @@ class WorkshopTUI(App):
         mods_dir = Path("~/Zomboid/mods").expanduser()
 
         for folder in mods_dir.iterdir():
-            totalbytes = 0
+            # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
+            totalmod_bytes = 0
             # For loop for calculating size
             for item in folder.rglob("*"):
                 if item.is_file():
-                    totalbytes += item.stat().st_size # .st_size gets the size of a file in bytes
+                    totalmod_bytes += item.stat().st_size # .st_size gets the size of a file in bytes
+                    totalmod_mb = totalmod_bytes / (1024 * 1024)
 
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(folder.name, "-", "-", totalbytes)
+                modtable.add_row(folder.name, "-", "-", f"{totalmod_mb:.2f}MB")
 
 
 
