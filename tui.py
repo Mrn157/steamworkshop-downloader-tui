@@ -110,7 +110,7 @@ class WorkshopTUI(App):
                 shutil.move(mod_subdirectory, mod_destination)
                 (mod_destination / "workshop_id").write_text(selected_workshopID) # On the root directory of a mod, create a file with the workshopID
                 self.refresh_table()
-                self.notify("Reinstalled sucessfully!")
+                self.notify("Updated sucessfully!")
 
     CSS = """
 
