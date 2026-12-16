@@ -201,13 +201,17 @@ class WorkshopTUI(App):
     # I thought of def compose being a cup while def on_mount is the juice
     def on_mount(self):
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
-        modtable.add_columns("Mod Name", "Version", "Status", "File Size")
+        modtable.add_columns("Mod Name", "ID", "Version", "Status", "File Size")
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
 
 
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
             totalmod_bytes = 0
+            WmodID = "-"
+            for workshop_id in folder.rglob("workshop_id"):
+                if workshop_id.is_file():
+                    WmodID = workshop_id.read_text()
             # For loop for calculating size
             for item in folder.rglob("*"):
                 if item.is_file():
@@ -224,10 +228,8 @@ class WorkshopTUI(App):
                                 modversion = line.split("=", 1)[1]
                                 break
 
-
-
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(folder.name, modversion, "-", f"{totalmod_mb:.2f}MB")
+                modtable.add_row(folder.name, WmodID, modversion, "-", f"{totalmod_mb:.2f}MB")
 
     @work(thread=True)
     # Nested code will run when the event, which is a Button being pressed occurs.
@@ -250,6 +252,7 @@ class WorkshopTUI(App):
                 mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
                 mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
                 shutil.move(mod_subdirectory, mod_destination)
+                (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
                 self.refresh_table()
 
     # A custom method
@@ -263,6 +266,10 @@ class WorkshopTUI(App):
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
             totalmod_bytes = 0
+            WmodID = "-"
+            for workshop_id in folder.rglob("workshop_id"):
+                if workshop_id.is_file():
+                    WmodID = workshop_id.read_text()
             # For loop for calculating size
             for item in folder.rglob("*"):
                 if item.is_file():
@@ -282,7 +289,7 @@ class WorkshopTUI(App):
 
 
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(folder.name, modversion, "-", f"{totalmod_mb:.2f}MB")
+                modtable.add_row(folder.name, WmodID, modversion, "-", f"{totalmod_mb:.2f}MB")
 
 
 if __name__ == "__main__":
