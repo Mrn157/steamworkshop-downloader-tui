@@ -292,6 +292,7 @@ class WorkshopTUI(App):
     @work(thread=True)
     # Nested code will run when the event, which is a Button being pressed occurs.
     def on_button_pressed(self, event: Button.Pressed):
+        if event.button.id == "download-button":
             input_box = self.query_one("#DownloaderInput")
             workshopID = input_box.value.strip() # Add .strip() to avoid human input error
             if workshopID.startswith("https://"):
