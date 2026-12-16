@@ -66,7 +66,7 @@ class WorkshopTUI(App):
 
     BINDINGS = [
         # Mockup UI
-        ("B", "placeholder", "Browse to install a workshop item"),
+        # ("B", "placeholder", "Browse to install a workshop item"), Remember to consider this in the future
         ("c", "placeholder3", "Select game directory"),
         ("G", "placeholder4", "Change Game"),
         ("u", "update", "Update"),
