@@ -212,9 +212,11 @@ class WorkshopTUI(App):
 
         yield Static("Enter a workshop item ID or link:")
 
+
         with Horizontal(id="Downloader"):
             yield Input(placeholder="Enter Here..", id="DownloaderInput")
             yield Button("Download")
+
 
 
         with Static(id="installedbar"):
@@ -261,6 +263,11 @@ class WorkshopTUI(App):
     def on_button_pressed(self, event: Button.Pressed):
         input_box = self.query_one("#DownloaderInput")
         workshopID = input_box.value.strip() # Add .strip() to avoid human input error
+        if workshopID.startswith("https://"):
+            for input in workshopID.splitlines():
+                    workshopID = input.split("=", 1)[1]
+        else:
+            None
 
         if not workshopID:
             self.notify("ERROR: Enter a workshop ID", severity="error")
