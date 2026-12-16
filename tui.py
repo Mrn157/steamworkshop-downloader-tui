@@ -256,6 +256,8 @@ class WorkshopTUI(App):
                             if line.startswith("modversion="):
                                 modversion = line.split("=", 1)[1]
                                 break
+                            if line.startswith("modVersion="):
+                                modversion = line.split("=", 1)[1]
 
             if folder.is_dir(): # Remember So only folders are listed
                 modtable.add_row(folder.name, WmodID, modversion, "-", f"{totalmod_mb:.2f}MB")
