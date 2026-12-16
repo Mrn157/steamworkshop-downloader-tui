@@ -231,9 +231,6 @@ class WorkshopTUI(App):
         modtable.add_columns("Mod Name", "ID", "Version", "Status", "File Size")
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
 
-        modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
-        self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
-
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
             totalmod_bytes = 0
@@ -258,9 +255,13 @@ class WorkshopTUI(App):
                                 break
                             if line.startswith("modVersion="):
                                 modversion = line.split("=", 1)[1]
+                                break
 
             if folder.is_dir(): # Remember So only folders are listed
                 modtable.add_row(folder.name, WmodID, modversion, "-", f"{totalmod_mb:.2f}MB")
+
+            modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
+            self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
 
     @work(thread=True)
     # Nested code will run when the event, which is a Button being pressed occurs.
@@ -300,9 +301,6 @@ class WorkshopTUI(App):
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
 
-        modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
-        self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
-
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
             totalmod_bytes = 0
@@ -325,11 +323,16 @@ class WorkshopTUI(App):
                             if line.startswith("modversion="):
                                 modversion = line.split("=", 1)[1]
                                 break
-
+                            if line.startswith("modVersion="):
+                                modversion = line.split("=", 1)[1]
+                                break
 
 
             if folder.is_dir(): # Remember So only folders are listed
                 modtable.add_row(folder.name, WmodID, modversion, "-", f"{totalmod_mb:.2f}MB")
+
+            modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
+            self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
 
 
 
