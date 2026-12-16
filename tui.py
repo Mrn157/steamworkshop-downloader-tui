@@ -83,7 +83,6 @@ class WorkshopTUI(App):
         self.notify(f"Successfuly deleted the mod: {mod_name}")
         self.refresh_table()
 
-    @work(thread=True)
     def action_refresh(self):
         self.refresh_table()
 
