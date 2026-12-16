@@ -2,6 +2,7 @@ import subprocess
 import shutil
 from pathlib import Path
 from textual import work
+from textual.binding import Binding
 from textual.app import App
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Footer, Header, Static, Input, DataTable
@@ -71,7 +72,16 @@ class WorkshopTUI(App):
         ("u", "update", "Update"),
         ("x", "uninstall", "Uninstall"),
         ("r", "refresh", "Refresh mod list"),
+        Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
+        Binding("k", "move_up", "Move up in the mod list", show=False)
     ]
+
+    def action_move_down(self):
+        self.query_one("#ModTableWidget").action_cursor_down()
+
+    def action_move_up(self):
+        self.query_one("#ModTableWidget").action_cursor_up()
+
 
     def action_uninstall(self):
         table = self.query_one(DataTable)
@@ -208,7 +218,7 @@ class WorkshopTUI(App):
                 yield SizeChecker()
         '''
 
-        yield DataTable()
+        yield DataTable(id="ModTableWidget")
 
         yield Static("Enter a workshop item ID or link:")
 
