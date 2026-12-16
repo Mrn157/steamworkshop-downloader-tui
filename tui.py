@@ -68,7 +68,7 @@ class WorkshopTUI(App):
         ("B", "placeholder", "Browse to install a workshop item"),
         ("c", "placeholder3", "Select game directory"),
         ("G", "placeholder4", "Change Game"),
-        ("u", "placeholder5", "Update"),
+        ("u", "update", "Update"),
         ("x", "uninstall", "Uninstall"),
         ("r", "refresh", "Refresh mod list"),
     ]
@@ -85,6 +85,32 @@ class WorkshopTUI(App):
 
     def action_refresh(self):
         self.refresh_table()
+
+    @work(thread=True)
+    def action_update(self):
+        table = self.query_one(DataTable)
+        row = table.get_row_at(table.cursor_row)
+        selected_workshopID = row[1]
+
+        if selected_workshopID == "-":
+            self.notify("ERROR: Workshop ID not found. Try reinstalling with this tool.", severity="error")
+        else:
+            self.notify(f"Attempting to download item with Workshop ID: {selected_workshopID}.")
+            subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", "108600", str(selected_workshopID), "+quit"], capture_output=True)
+
+        mod_directory = staging_directory / "steamapps" / "workshop" / "content" / "108600" / str(selected_workshopID) / "mods"
+        game_directory = Path("~/Zomboid").expanduser()
+        # Remember: Iterdir creates smart objects of all top level files and subdirectories
+        for folder in mod_directory.iterdir():
+            # Remember: is_dir() is used to check whether a given path actually points to a directory
+            if folder.is_dir():
+                mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
+                mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
+                shutil.rmtree(mod_destination)
+                shutil.move(mod_subdirectory, mod_destination)
+                (mod_destination / "workshop_id").write_text(selected_workshopID) # On the root directory of a mod, create a file with the workshopID
+                self.refresh_table()
+                self.notify("Reinstalled sucessfully!")
 
     CSS = """
 
@@ -253,6 +279,7 @@ class WorkshopTUI(App):
                 shutil.move(mod_subdirectory, mod_destination)
                 (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
                 self.refresh_table()
+                self.notify("Installed sucessfully!")
 
     # A custom method
     def refresh_table(self):
