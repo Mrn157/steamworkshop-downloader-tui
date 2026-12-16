@@ -69,8 +69,16 @@ class WorkshopTUI(App):
         ("c", "placeholder3", "Select game directory"),
         ("G", "placeholder4", "Change Game"),
         ("u", "placeholder5", "Update"),
-        ("x", "placeholder6", "Uninstall"),
+        ("x", "uninstall", "Uninstall"),
+        ("r", "refresh", "Refresh mod list"),
     ]
+
+    def action_uninstall():
+        None
+
+    @work(thread=True)
+    def action_refresh(self):
+        self.refresh_table()
 
     CSS = """
 
