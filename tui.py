@@ -62,13 +62,20 @@ class DirectoryDialog(ModalScreen):
     def compose(self):
         yield Vertical(
             Static("Enter game directory:"),
-            Input(placeholder="E.g ~/Zomboid/mods or /home/mrn1/Zomboid/mods", id="input_dir"),
-            Button("Cancel", id="dir_cancel_button")
+            Horizontal(
+                Input(placeholder="E.g ~/Zomboid/mods or /home/mrn1/Zomboid/mods", id="input_dir"),
+                Button("Cancel", id="dir_cancel_button"),
+                Button("Save", id="dir_save_button"),
+                id="dialog"
+            ),
         )
 
     def on_button_pressed(self, event: Button.Pressed):
         if event.button.id == "dir_cancel_button":
             self.dismiss()
+        elif event.button.id == "dir_save_button":
+            new_dir = self.query_one("#input_dir").value.strip()
+            self.dismiss(new_dir)
 
 #######
 # APP #
@@ -90,7 +97,13 @@ class WorkshopTUI(App):
     ]
 
     def action_select_directory(self):
-        self.push_screen(DirectoryDialog())
+        def manage_directory(new_dir):
+            if new_dir:
+                global mods_dir
+                mods_dir = Path(new_dir).expanduser()
+                self.refresh_table()
+                self.notify(f"Directory set to {mods_dir}")
+        self.push_screen(DirectoryDialog(), manage_directory) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
 
     def action_move_down(self):
         self.query_one("#ModTableWidget").action_cursor_down()
@@ -205,6 +218,18 @@ class WorkshopTUI(App):
     DataTable {
         height: 1fr;
     }
+
+    /* Rememeber this is how you fix widget pushing away the others in the same column */
+    #input_dir {
+        width: 1fr;
+    }
+
+    /* Input + Save/Cancel Directory dialog */
+    #dialog {
+        align: center middle;
+    }
+
+
 
 
     """
