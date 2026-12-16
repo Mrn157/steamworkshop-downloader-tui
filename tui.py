@@ -10,7 +10,11 @@ from textual.widgets import Button, Footer, Header, Static, Input, DataTable
 
 # This is a temporary folder, where steamcmd downloads things to.
 staging_directory = Path("~/.cache").expanduser() / ".steamcmdtmp"
-mods_dir = Path("~/Zomboid/mods").expanduser()
+game_dir = Path().expanduser()
+if (game_dir / "mods").exists():
+    mods_dir = Path(game_dir / "mods").expanduser()
+else:
+    mods_dir = Path("")
 
 ###########
 # WIDGETS #
@@ -88,7 +92,7 @@ class WorkshopTUI(App):
         # Mockup UI
         # ("B", "placeholder", "Browse to install a workshop item"), Remember to consider this in the future
         ("c", "select_directory", "Select game directory"),
-        ("G", "placeholder4", "Change Game"),
+        # ("G", "placeholder4", "Change Game"), Rememeber to consider this in the future
         ("u", "update", "Update"),
         ("x", "uninstall", "Uninstall"),
         ("r", "refresh", "Refresh mod list"),
@@ -99,10 +103,11 @@ class WorkshopTUI(App):
     def action_select_directory(self):
         def manage_directory(new_dir):
             if new_dir:
-                global mods_dir
-                mods_dir = Path(new_dir).expanduser()
+                global game_dir, mods_dir # remember mods_dir so it has access to the new game directory
+                game_dir = Path(new_dir).expanduser()
+                mods_dir = game_dir / "mods"
                 self.refresh_table()
-                self.notify(f"Directory set to {mods_dir}")
+                self.notify(f"Directory set to {game_dir}")
         self.push_screen(DirectoryDialog(), manage_directory) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
 
     def action_move_down(self):
@@ -117,7 +122,7 @@ class WorkshopTUI(App):
         row = table.get_row_at(table.cursor_row) # gets the row of the current row that the cursor is on
         mod_name = row[0] # 0 is the first cell of a row so its the mod folder name
         self.notify(f"Deleting the mod: {mod_name}")
-        selected_mod = Path("~/Zomboid/mods").expanduser() / mod_name
+        selected_mod = Path(mods_dir).expanduser() / mod_name
         shutil.rmtree(selected_mod)
         self.notify(f"Successfuly deleted the mod: {mod_name}")
         self.refresh_table()
@@ -137,19 +142,19 @@ class WorkshopTUI(App):
             self.notify(f"Attempting to download item with Workshop ID: {selected_workshopID}.")
             subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", "108600", str(selected_workshopID), "+quit"], capture_output=True)
 
-        mod_directory = staging_directory / "steamapps" / "workshop" / "content" / "108600" / str(selected_workshopID) / "mods"
-        game_directory = Path("~/Zomboid").expanduser()
-        # Remember: Iterdir creates smart objects of all top level files and subdirectories
-        for folder in mod_directory.iterdir():
-            # Remember: is_dir() is used to check whether a given path actually points to a directory
-            if folder.is_dir():
-                mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
-                mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
-                shutil.rmtree(mod_destination)
-                shutil.move(mod_subdirectory, mod_destination)
-                (mod_destination / "workshop_id").write_text(selected_workshopID) # On the root directory of a mod, create a file with the workshopID
-                self.refresh_table()
-                self.notify("Updated sucessfully!")
+            mod_directory = staging_directory / "steamapps" / "workshop" / "content" / "108600" / str(selected_workshopID) / "mods"
+            game_directory = Path(game_dir).expanduser()
+            # Remember: Iterdir creates smart objects of all top level files and subdirectories
+            for folder in mod_directory.iterdir():
+                # Remember: is_dir() is used to check whether a given path actually points to a directory
+                if folder.is_dir():
+                    mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
+                    mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
+                    shutil.rmtree(mod_destination)
+                    shutil.move(mod_subdirectory, mod_destination)
+                    (mod_destination / "workshop_id").write_text(selected_workshopID) # On the root directory of a mod, create a file with the workshopID
+                    self.refresh_table()
+                    self.notify("Updated sucessfully!")
 
     CSS = """
 
@@ -243,7 +248,7 @@ class WorkshopTUI(App):
         # Header
 
         yield Horizontal(
-            Static("Mod Name", classes="header-column"),
+            Static("Name", classes="header-column"),
             Static("Version", classes="header-column"),
             Static("Status", classes="header-column"),
             Static("File Size", classes="header-column"),
@@ -279,9 +284,8 @@ class WorkshopTUI(App):
     # I thought of def compose being a cup while def on_mount is the juice
     def on_mount(self):
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
-        modtable.add_columns("Mod Name", "ID", "Version", "Status", "File Size")
+        modtable.add_columns("Name", "ID", "Version", "Status", "File Size")
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
-
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
             totalmod_bytes = 0
@@ -335,7 +339,7 @@ class WorkshopTUI(App):
                 subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", "108600", str(workshopID), "+quit"], capture_output=True)
 
                 mod_directory = staging_directory / "steamapps" / "workshop" / "content" / "108600" / str(workshopID) / "mods"
-                game_directory = Path("~/Zomboid").expanduser()
+                game_directory = Path(game_dir).expanduser()
                 # Remember: Iterdir creates smart objects of all top level files and subdirectories
                 for folder in mod_directory.iterdir():
                     # Remember: is_dir() is used to check whether a given path actually points to a directory
