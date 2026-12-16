@@ -2,6 +2,7 @@ import subprocess
 import shutil
 from pathlib import Path
 from textual import work
+from textual.screen import ModalScreen
 from textual.binding import Binding
 from textual.app import App
 from textual.containers import Horizontal, Vertical
@@ -57,6 +58,18 @@ class SizeChecker(Static):
             yield Static("3MB")
 '''
 
+class DirectoryDialog(ModalScreen):
+    def compose(self):
+        yield Vertical(
+            Static("Enter game directory:"),
+            Input(placeholder="E.g ~/Zomboid/mods or /home/mrn1/Zomboid/mods", id="input_dir"),
+            Button("Cancel", id="dir_cancel_button")
+        )
+
+    def on_button_pressed(self, event: Button.Pressed):
+        if event.button.id == "dir_cancel_button":
+            self.dismiss()
+
 #######
 # APP #
 #######
@@ -67,7 +80,7 @@ class WorkshopTUI(App):
     BINDINGS = [
         # Mockup UI
         # ("B", "placeholder", "Browse to install a workshop item"), Remember to consider this in the future
-        ("c", "placeholder3", "Select game directory"),
+        ("c", "select_directory", "Select game directory"),
         ("G", "placeholder4", "Change Game"),
         ("u", "update", "Update"),
         ("x", "uninstall", "Uninstall"),
@@ -75,6 +88,9 @@ class WorkshopTUI(App):
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False)
     ]
+
+    def action_select_directory(self):
+        self.push_screen(DirectoryDialog())
 
     def action_move_down(self):
         self.query_one("#ModTableWidget").action_cursor_down()
@@ -225,7 +241,7 @@ class WorkshopTUI(App):
 
         with Horizontal(id="Downloader"):
             yield Input(placeholder="Enter Here..", id="DownloaderInput")
-            yield Button("Download")
+            yield Button("Download",id="download-button")
 
 
 
@@ -276,32 +292,32 @@ class WorkshopTUI(App):
     @work(thread=True)
     # Nested code will run when the event, which is a Button being pressed occurs.
     def on_button_pressed(self, event: Button.Pressed):
-        input_box = self.query_one("#DownloaderInput")
-        workshopID = input_box.value.strip() # Add .strip() to avoid human input error
-        if workshopID.startswith("https://"):
-            for input in workshopID.splitlines():
-                    workshopID = input.split("=", 1)[1]
-        else:
-            None
+            input_box = self.query_one("#DownloaderInput")
+            workshopID = input_box.value.strip() # Add .strip() to avoid human input error
+            if workshopID.startswith("https://"):
+                for input in workshopID.splitlines():
+                        workshopID = input.split("=", 1)[1]
+            else:
+                None
 
-        if not workshopID:
-            self.notify("ERROR: Enter a workshop ID", severity="error")
-        else:
-            self.notify(f"Attempting to download item with Workshop ID: {workshopID}.")
-            subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", "108600", str(workshopID), "+quit"], capture_output=True)
+            if not workshopID:
+                self.notify("ERROR: Enter a workshop ID", severity="error")
+            else:
+                self.notify(f"Attempting to download item with Workshop ID: {workshopID}.")
+                subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", "108600", str(workshopID), "+quit"], capture_output=True)
 
-        mod_directory = staging_directory / "steamapps" / "workshop" / "content" / "108600" / str(workshopID) / "mods"
-        game_directory = Path("~/Zomboid").expanduser()
-        # Remember: Iterdir creates smart objects of all top level files and subdirectories
-        for folder in mod_directory.iterdir():
-            # Remember: is_dir() is used to check whether a given path actually points to a directory
-            if folder.is_dir():
-                mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
-                mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
-                shutil.move(mod_subdirectory, mod_destination)
-                (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
-                self.refresh_table()
-                self.notify("Installed sucessfully!")
+            mod_directory = staging_directory / "steamapps" / "workshop" / "content" / "108600" / str(workshopID) / "mods"
+            game_directory = Path("~/Zomboid").expanduser()
+            # Remember: Iterdir creates smart objects of all top level files and subdirectories
+            for folder in mod_directory.iterdir():
+                # Remember: is_dir() is used to check whether a given path actually points to a directory
+                if folder.is_dir():
+                    mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
+                    mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
+                    shutil.move(mod_subdirectory, mod_destination)
+                    (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
+                    self.refresh_table()
+                    self.notify("Installed sucessfully!")
 
     # A custom method
     def refresh_table(self):
