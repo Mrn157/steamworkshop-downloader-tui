@@ -149,7 +149,8 @@ class WorkshopTUI(App):
         mod_name = row[0] # 0 is the first cell of a row so its the mod folder name
         self.notify(f"Deleting the mod: {mod_name}")
         selected_mod = Path(mods_dir).expanduser() / mod_name
-        shutil.rmtree(selected_mod)
+        if (selected_mod).exists:
+            shutil.rmtree(selected_mod)
         self.notify(f"Successfuly deleted the mod: {mod_name}")
         self.refresh_table()
 
@@ -178,7 +179,8 @@ class WorkshopTUI(App):
                     if folder.is_dir():
                         mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
                         mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
-                        shutil.rmtree(mod_destination)
+                        if (mod_destination).exists():
+                            shutil.rmtree(mod_destination)
                         shutil.move(mod_subdirectory, mod_destination)
                         (mod_destination / "workshop_id").write_text(selected_workshopID) # On the root directory of a mod, create a file with the workshopID
                         self.refresh_table()
@@ -188,7 +190,8 @@ class WorkshopTUI(App):
                 game_directory = Path(game_dir).expanduser() # Example: ~/.config/steamworkshop-downloader-tui/
                 # Remember: Iterdir creates smart objects of all top level files and subdirectories
                 mod_destination = game_directory / "mods" # EX: /home/mrn1/BO3/BO4HUD
-                shutil.rmtree(mod_destination / selected_workshopID)
+                if (mod_destination / selected_workshopID).exists():
+                    shutil.rmtree(mod_destination / selected_workshopID)
                 shutil.move(root_downloaded_mod, mod_destination)
                 (mod_destination / selected_workshopID /  "workshop_id").write_text(selected_workshopID) # On the root directory of a mod, create a file with the workshopID
                 self.refresh_table()
