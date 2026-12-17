@@ -10,11 +10,14 @@ from textual.widgets import Button, Footer, Header, Static, Input, DataTable
 
 # This is a temporary folder, where steamcmd downloads things to.
 staging_directory = Path("~/.cache").expanduser() / ".steamcmdtmp"
-game_dir = Path().expanduser()
-if (game_dir / "mods").exists():
+Path("~/config/steamworkshop-downloader-tui").mkdir(parents=True, exist_ok=True)
+# Default game_dir
+game_dir = Path("~/.config/steamworkshop-downloader-tui").expanduser()
+if (game_dir / "mods").is_dir():
     mods_dir = Path(game_dir / "mods").expanduser()
 else:
-    mods_dir = Path("")
+    Path(game_dir / "mods").mkdir()
+    mods_dir = game_dir / "mods"
 
 ###########
 # WIDGETS #
@@ -139,7 +142,7 @@ class WorkshopTUI(App):
         if selected_workshopID == "-":
             self.notify("ERROR: Workshop ID not found. Try reinstalling with this tool.", severity="error")
         else:
-            self.notify(f"Attempting to download item with Workshop ID: {selected_workshopID}.")
+            self.notify(f"Attempting to update item with Workshop ID: {selected_workshopID}.")
             subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", "108600", str(selected_workshopID), "+quit"], capture_output=True)
 
             mod_directory = staging_directory / "steamapps" / "workshop" / "content" / "108600" / str(selected_workshopID) / "mods"
