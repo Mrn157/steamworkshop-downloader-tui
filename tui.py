@@ -75,7 +75,7 @@ class SizeChecker(Static):
 class DirectoryDialog(ModalScreen):
     def compose(self):
         yield Vertical(
-            Static("Enter the game directory (NOT the mod directory):"),
+            Static("Enter the game directory (NOT the mod directory and the directory must have a directory called 'mods'):"),
             Horizontal(
                 Input(placeholder="E.g ~/Zomboid/mods or /home/mrn1/Zomboid/mods", id="input_dir"),
                 Button("Cancel", id="dir_cancel_button"),
@@ -337,7 +337,7 @@ class WorkshopTUI(App):
     # I thought of def compose being a cup while def on_mount is the juice
     def on_mount(self):
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
-        modtable.add_columns("Name", "ID", "Version", "Status", "File Size")
+        modtable.add_columns("Name", "ID", "Version", "File Size") # Remember to add Status for up-to-date/ out of date in the future!
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
@@ -366,7 +366,7 @@ class WorkshopTUI(App):
                                 break
 
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(folder.name, WmodID, modversion, "-", f"{totalmod_mb:.2f}MB")
+                modtable.add_row(folder.name, WmodID, modversion, f"{totalmod_mb:.2f}MB")
 
         modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
         self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
@@ -454,7 +454,7 @@ class WorkshopTUI(App):
 
 
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(folder.name, WmodID, modversion, "-", f"{totalmod_mb:.2f}MB")
+                modtable.add_row(folder.name, WmodID, modversion, f"{totalmod_mb:.2f}MB")
 
         modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
         self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
