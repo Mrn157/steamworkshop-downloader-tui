@@ -155,6 +155,7 @@ class WorkshopTUI(App):
 
     def action_refresh(self):
         self.refresh_table()
+        self.notify("Refreshed the mod table.")
 
     @work(thread=True)
     def action_update(self):
