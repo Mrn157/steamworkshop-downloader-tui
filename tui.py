@@ -1,5 +1,8 @@
 import subprocess
 import shutil
+import json
+import urllib.request
+import urllib.parse
 from pathlib import Path
 from textual import work
 from textual.screen import ModalScreen
@@ -10,7 +13,7 @@ from textual.widgets import Button, Footer, Header, Static, Input, DataTable
 
 # This is a temporary folder, where steamcmd downloads things to.
 staging_directory = Path("~/.cache").expanduser() / ".steamcmdtmp"
-Path("~/config/steamworkshop-downloader-tui").mkdir(parents=True, exist_ok=True)
+Path("~/config/steamworkshop-downloader-tui").expanduser().mkdir(parents=True, exist_ok=True)
 # Default game_dir
 game_dir = Path("~/.config/steamworkshop-downloader-tui").expanduser()
 if (game_dir / "mods").is_dir():
@@ -84,6 +87,25 @@ class DirectoryDialog(ModalScreen):
             new_dir = self.query_one("#input_dir").value.strip()
             self.dismiss(new_dir)
 
+##############
+# FUNCTION/S #
+##############
+
+def get_app_id(workshopID): # workshopID is a placeholder variable which then get moved o/n data =
+     # API STUFF
+    url = "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    data = urllib.parse.urlencode({"itemcount": 1, "publishedfileids[0]": workshopID}).encode()
+    response = urllib.request.urlopen(url, data=data)
+    raw_text = response.read().decode("utf-8")
+    # print(raw_text)
+
+    parsed = json.loads(raw_text) # Like urlencode, converts raw_text, in this case,  into a python dictionary
+    # remember goto response goto publishedfile details .....  grab the first item in publishedfiledetails which is the first and only mod,  and assign it to "consumer_app_id":108600-,
+    app_id = parsed["response"]["publishedfiledetails"][0]["consumer_app_id"]
+    return app_id # remeber that this hands the app_id back to whoever called this function
+
+
+
 #######
 # APP #
 #######
@@ -143,10 +165,11 @@ class WorkshopTUI(App):
         if selected_workshopID == "-":
             self.notify("ERROR: Workshop ID not found. Try reinstalling with this tool.", severity="error")
         else:
+            appID = get_app_id(workshopID) # rememebr that this passes the variable stored inside workshopID to the function which then that function will use and run with the variable
             self.notify(f"Attempting to update item with Workshop ID: {selected_workshopID}.")
-            subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", "108600", str(selected_workshopID), "+quit"], capture_output=True)
+            subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(selected_workshopID), "+quit"], capture_output=True)
 
-            mod_directory = staging_directory / "steamapps" / "workshop" / "content" / "108600" / str(selected_workshopID) / "mods"
+            mod_directory = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(selected_workshopID) / "mods"
             game_directory = Path(game_dir).expanduser()
             # Remember: Iterdir creates smart objects of all top level files and subdirectories
             for folder in mod_directory.iterdir():
@@ -342,10 +365,10 @@ class WorkshopTUI(App):
             elif not workshopID.startswith("https://steamcommunity.com/sharedfiles/filedetails/?id=") and not workshopID.isdigit():
                 self.notify("ERROR: Not a valid link or workshop ID.", severity="error")
             else:
+                appID = get_app_id(workshopID) # rememebr that this passes the variable stored inside workshopID to the function which then that function will use and run with the variable
                 self.notify(f"Attempting to download item with Workshop ID: {workshopID}.")
-                subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", "108600", str(workshopID), "+quit"], capture_output=True)
-
-                mod_directory = staging_directory / "steamapps" / "workshop" / "content" / "108600" / str(workshopID) / "mods"
+                subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"], capture_output=True)
+                mod_directory = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(workshopID) / "mods"
                 game_directory = Path(game_dir).expanduser()
                 # Remember: Iterdir creates smart objects of all top level files and subdirectories
                 for folder in mod_directory.iterdir():
