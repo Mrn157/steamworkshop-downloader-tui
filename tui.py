@@ -68,7 +68,7 @@ class SizeChecker(Static):
 class DirectoryDialog(ModalScreen):
     def compose(self):
         yield Vertical(
-            Static("Enter game directory:"),
+            Static("Enter the game directory (NOT the mod directory):"),
             Horizontal(
                 Input(placeholder="E.g ~/Zomboid/mods or /home/mrn1/Zomboid/mods", id="input_dir"),
                 Button("Cancel", id="dir_cancel_button"),
@@ -111,7 +111,7 @@ class WorkshopTUI(App):
                 mods_dir = game_dir / "mods"
                 self.refresh_table()
                 self.notify(f"Directory set to {game_dir}")
-                self.query_one("#display_current_dir_header").update(f"Working in: {game_dir}")
+                self.query_one("#display_current_dir_header").update(f"Downloading mods in: {mods_dir}")
         self.push_screen(DirectoryDialog(), manage_directory) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
 
     def action_move_down(self):
@@ -267,7 +267,7 @@ class WorkshopTUI(App):
                 yield UpdateChecker()
                 yield SizeChecker()
         '''
-        yield Static(f"Working in: {game_dir}", id="display_current_dir_header")
+        yield Static(f"Downloading mods in: {mods_dir}", id="display_current_dir_header")
         yield DataTable(id="ModTableWidget")
 
         yield Static("Enter a workshop item ID or link:")
