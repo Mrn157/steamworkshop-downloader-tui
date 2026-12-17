@@ -13,10 +13,13 @@ from textual.widgets import Button, Footer, Header, Static, Input, DataTable
 
 # This is a temporary folder, where steamcmd downloads things to.
 staging_directory = Path("~/.cache").expanduser() / ".steamcmdtmp"
-Path("~/config/steamworkshop-downloader-tui").expanduser().mkdir(parents=True, exist_ok=True)
-config = Path("~/.config/steamworkshop-downloader-tui").expanduser()
-# Default game_dir
-game_dir = Path((config / "config").read_text()).expanduser()
+Path("~/.config/steamworkshop-downloader-tui").expanduser().mkdir(parents=True, exist_ok=True)
+config_dir = Path("~/.config/steamworkshop-downloader-tui").expanduser()
+if (config_dir / "config").exists():
+    # Default game_dir
+    game_dir = Path((config_dir / "config").read_text()).expanduser()
+else:
+    game_dir = config_dir
 if (game_dir / "mods").is_dir():
     mods_dir = Path(game_dir / "mods").expanduser()
 else:
@@ -86,7 +89,7 @@ class DirectoryDialog(ModalScreen):
             self.dismiss()
         elif event.button.id == "dir_save_button":
             new_dir = self.query_one("#input_dir").value.strip()
-            Path(config, "config").write_text(new_dir) # write the new_dir to config file
+            Path(config_dir, "config").write_text(new_dir) # write the new_dir to config file
             self.dismiss(new_dir)
 
 ##############
