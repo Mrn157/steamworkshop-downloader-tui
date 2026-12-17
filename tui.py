@@ -327,6 +327,9 @@ class WorkshopTUI(App):
             if workshopID.startswith("https://steamcommunity.com/sharedfiles/filedetails/?id="):
                 for input in workshopID.splitlines():
                         workshopID = input.split("=", 1)[1]
+            elif workshopID.startswith("https://steamcommunity.com/workshop/filedetails/?id="):
+                for input in workshopID.splitlines():
+                    workshopID = input.split("=", 1)[1]
             else:
                 None
 
