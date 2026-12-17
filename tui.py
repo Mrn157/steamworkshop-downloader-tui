@@ -26,9 +26,9 @@ else:
     Path(game_dir / "mods").mkdir()
     mods_dir = game_dir / "mods"
 
-###########
-# WIDGETS #
-###########
+####################
+# ARCHIVED WIDGETS #  I'll keep the mockup code for now, this is to show protoype mockup befire i switched to DataTable
+####################
 
 '''
 
@@ -296,7 +296,7 @@ class WorkshopTUI(App):
         yield Header()
         yield Footer()
 
-        '''
+        ''' Same or similar case to the archived widgets
 
         # Header
 
