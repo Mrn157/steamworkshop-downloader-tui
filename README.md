@@ -2,9 +2,9 @@
 
 ## Progress
 
-The image below shows the progress of the TUI when this was commited. Some things has yet to function.
+The image below shows the progress of the TUI when this was commited.
 
-![UI Sketch](https://i.ibb.co/whrcK0nT/image.png)
+![UI Sketch](https://crossroads.hackclub.com/uploads/baa3770506ed0f77f4306fc5894334c75cb3e00c82f47691007622d56daf669e.png)
 
 ## Description
 
