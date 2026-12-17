@@ -88,9 +88,12 @@ class DirectoryDialog(ModalScreen):
         if event.button.id == "dir_cancel_button":
             self.dismiss()
         elif event.button.id == "dir_save_button":
-            new_dir = self.query_one("#input_dir").value.strip()
-            Path(config_dir, "config").write_text(new_dir) # write the new_dir to config file
-            self.dismiss(new_dir)
+            new_dir = Path(self.query_one("#input_dir").value.strip()).expanduser()
+            if new_dir.is_dir():
+                Path(config_dir, "config").write_text(str(new_dir)) # write the new_dir to config file
+                self.dismiss(new_dir)
+            else:
+                self.notify("Invalid folder.", severity="error")
 
 ##############
 # FUNCTION/S #
