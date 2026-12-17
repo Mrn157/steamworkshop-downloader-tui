@@ -145,14 +145,17 @@ class WorkshopTUI(App):
 
     def action_uninstall(self):
         table = self.query_one(DataTable)
-        row = table.get_row_at(table.cursor_row) # gets the row of the current row that the cursor is on
-        mod_name = row[0] # 0 is the first cell of a row so its the mod folder name
-        self.notify(f"Deleting the mod: {mod_name}")
-        selected_mod = Path(mods_dir).expanduser() / mod_name
-        if (selected_mod).exists:
-            shutil.rmtree(selected_mod)
-        self.notify(f"Successfuly deleted the mod: {mod_name}")
-        self.refresh_table()
+        if table.row_count >= 1:
+            row = table.get_row_at(table.cursor_row) # gets the row of the current row that the cursor is on
+            mod_name = row[0] # 0 is the first cell of a row so its the mod folder name
+            self.notify(f"Deleting the mod: {mod_name}")
+            selected_mod = Path(mods_dir).expanduser() / mod_name
+            if (selected_mod).exists:
+                shutil.rmtree(selected_mod)
+            self.notify(f"Successfuly deleted the mod: {mod_name}")
+            self.refresh_table()
+        else:
+            self.notify("Why are you trying to unintall nothing?", severity="error")
 
     def action_refresh(self):
         self.refresh_table()
