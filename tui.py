@@ -111,6 +111,7 @@ class WorkshopTUI(App):
                 mods_dir = game_dir / "mods"
                 self.refresh_table()
                 self.notify(f"Directory set to {game_dir}")
+                self.query_one("#display_current_dir_header").update(f"Working in: {game_dir}")
         self.push_screen(DirectoryDialog(), manage_directory) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
 
     def action_move_down(self):
@@ -266,7 +267,7 @@ class WorkshopTUI(App):
                 yield UpdateChecker()
                 yield SizeChecker()
         '''
-
+        yield Static(f"Working in: {game_dir}", id="display_current_dir_header")
         yield DataTable(id="ModTableWidget")
 
         yield Static("Enter a workshop item ID or link:")
