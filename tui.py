@@ -89,7 +89,9 @@ class DirectoryDialog(ModalScreen):
             self.dismiss()
         elif event.button.id == "dir_save_button":
             new_dir = Path(self.query_one("#input_dir").value.strip()).expanduser()
-            if new_dir.is_dir():
+            if new_dir == Path(".").expanduser():
+                self.notify("Please enter a folder.", severity="error")
+            elif new_dir.is_dir():
                 Path(config_dir, "config").write_text(str(new_dir)) # write the new_dir to config file
                 self.dismiss(new_dir)
             else:
