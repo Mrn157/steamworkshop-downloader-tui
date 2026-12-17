@@ -280,7 +280,7 @@ class WorkshopTUI(App):
 
 
         with Static(id="installedbar"):
-            yield Static("Project Zomboid | ID: 108600",classes="gameinfo")
+            # yield Static("Project Zomboid | ID: 108600",classes="gameinfo") Remember to make this work in the future
             yield Static("Loading...",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
     # Add this, without the next line, textual waits for on_mount to be finished before showing first frame
