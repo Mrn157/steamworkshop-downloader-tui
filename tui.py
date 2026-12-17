@@ -281,7 +281,7 @@ class WorkshopTUI(App):
 
         with Static(id="installedbar"):
             # yield Static("Project Zomboid | ID: 108600",classes="gameinfo") Remember to make this work in the future
-            yield Static("Loading...",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
+            yield Static("0 mods installed.",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
     # Add this, without the next line, textual waits for on_mount to be finished before showing first frame
     @work(thread=True)
@@ -319,8 +319,8 @@ class WorkshopTUI(App):
             if folder.is_dir(): # Remember So only folders are listed
                 modtable.add_row(folder.name, WmodID, modversion, "-", f"{totalmod_mb:.2f}MB")
 
-            modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
-            self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
+        modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
+        self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
 
     @work(thread=True)
     # Nested code will run when the event, which is a Button being pressed occurs.
@@ -396,8 +396,8 @@ class WorkshopTUI(App):
             if folder.is_dir(): # Remember So only folders are listed
                 modtable.add_row(folder.name, WmodID, modversion, "-", f"{totalmod_mb:.2f}MB")
 
-            modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
-            self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
+        modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
+        self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
 
 
 
