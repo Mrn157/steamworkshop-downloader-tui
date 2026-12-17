@@ -22,17 +22,17 @@ stumbles upon my tool but is disappointed when they find out its a Project Zombo
 To-do List :
 
 - [x] Basic Steam Workshop Downloader
-- [ ] Make it a TUI
-- [ ] Finish game presets goals
+- [x] Make it a TUI
+- [ ] Game presets
    - [ ] Project Zomboid
        - [ ] Find mod dependencies
    - [ ] Black Ops 3
        - [ ] Differentiate mods and usermaps
-- [ ] Operating System Support
-    - [ ] Linux
+- [x] Operating System Support
+    - [x] Linux
     - [ ] Windows
-- [ ] Update Feature
-- [ ] A feature where a file can be read by the program that automates downloading multiple mods
+- [x] Update Feature
+- [] A feature where a file can be read by the program that automates downloading multiple mods
   
 (Disclaimer: Things in the To-do list can have things removed, added, or modified. This is not final.)
 
@@ -47,4 +47,3 @@ I have used AI for guided learning. To be clear, I have used it as a tutor, I ha
 any AI code in my project. For example, I can ask it how to do something, but I cannot copy-paste
 their code to my project. I learn how their solution works. I have also used AI for help in fixing
 bugs or unwanted actions.
-
