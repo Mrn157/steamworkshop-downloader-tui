@@ -1,6 +1,6 @@
 # SteamWorkshop-Downloader-tui
 
-## Progress
+## Screenshot
 
 The image below shows the progress of the TUI when this was commited.
 
@@ -8,8 +8,7 @@ The image below shows the progress of the TUI when this was commited.
 
 ## How to Run
 
-Linux is the only supported operating system for now. Download the executable from the "Releases" page.
-Make sure you don't download the source code (unless you wanna compile it yourself).
+Linux is the only supported operating system for now. Before installing, you must have `steamcmd` installed in your linux distro. Download the executable from the "Releases" page. Make sure you don't download the source code (unless you wanna compile it yourself).
 
 ``` sh
 chmod +x steamworkshop-downloader-tui
