@@ -177,7 +177,7 @@ class WorkshopTUI(App):
                                 shutil.rmtree(mod_destination)
                             shutil.move(mod_subdirectory, mod_destination)
                             (mod_destination / "workshop_id").write_text(selected_workshopID) # On the root directory of a mod, create a file with the workshopID
-                            (mod_destination / "time_updated").write_text(selected_workshopID) # On the root directory of a mod, create a file with the workshopID
+                            (mod_destination / "time_updated").write_text(str(time_updated)) # On the root directory of a mod, create a file with the workshopID
                             self.refresh_table()
                             self.notify("Updated sucessfully!")
                 else:
@@ -303,7 +303,7 @@ class WorkshopTUI(App):
     # I thought of def compose being a cup while def on_mount is the juice
     def on_mount(self):
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
-        modtable.add_columns("Mod Name", "Directory", "ID", "Version", "File Size") # Remember to add Status for up-to-date/ out of date in the future!
+        modtable.add_columns("Mod Name", "Directory", "ID", "Version", "Status", "File Size") # Remember to add Status for up-to-date/ out of date in the future!
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
@@ -318,6 +318,16 @@ class WorkshopTUI(App):
 
             if WmodID != "-":
                 mod_name_from_api = get_name_of_mod(WmodID)
+
+            for time_updated in folder.rglob("time_updated"):
+                if time_updated.is_file():
+                    local_mod_update_time = time_updated.read_text()
+                    remote_mod_update_time = str(get_time_of_mod(WmodID))
+
+            if local_mod_update_time == remote_mod_update_time:
+                uptodate_or_outdated = "Up to date"
+            else:
+                uptodate_or_outdated = "Out of date"
 
             # For loop for calculating size
             for item in folder.rglob("*"):
@@ -339,7 +349,7 @@ class WorkshopTUI(App):
                                 break
 
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(mod_name_from_api, folder.name, WmodID, modversion, f"{totalmod_mb:.2f}MB")
+                modtable.add_row(mod_name_from_api, folder.name, WmodID, modversion, uptodate_or_outdated, f"{totalmod_mb:.2f}MB")
 
         modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
         self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
@@ -381,7 +391,7 @@ class WorkshopTUI(App):
                             mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
                             shutil.move(mod_subdirectory, mod_destination)
                             (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
-                            (mod_destination / "time_updated").write_text(workshopID)
+                            (mod_destination / "time_updated").write_text(time_updated)
                             self.refresh_table()
                             self.notify("Installed sucessfully!")
                 else:
@@ -414,6 +424,18 @@ class WorkshopTUI(App):
             if WmodID != "-":
                 mod_name_from_api = get_name_of_mod(WmodID)
 
+            for time_updated in folder.glob("time_updated"):
+                if time_updated.is_file():
+                    local_mod_update_time = time_updated.read_text()
+
+            remote_mod_update_time = str(get_time_of_mod(WmodID))
+
+            if local_mod_update_time == remote_mod_update_time:
+                uptodate_or_outdated = "Up to date"
+            else:
+                uptodate_or_outdated = "Out of date"
+
+
             # For loop for calculating size
             for item in folder.rglob("*"):
                 if item.is_file():
@@ -435,7 +457,7 @@ class WorkshopTUI(App):
 
 
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(mod_name_from_api, folder.name, WmodID, modversion, f"{totalmod_mb:.2f}MB")
+                modtable.add_row(mod_name_from_api, folder.name, WmodID, modversion, uptodate_or_outdated, f"{totalmod_mb:.2f}MB")
 
         modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
         self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
