@@ -391,6 +391,7 @@ class WorkshopTUI(App):
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
             totalmod_bytes = 0
+            mod_name_from_api = "-" # Placeholder, remember I added this so name duplication to non-downloaded by my tool  dont occur
             WmodID = "-"
             for workshop_id in folder.rglob("workshop_id"):
                 if workshop_id.is_file():
