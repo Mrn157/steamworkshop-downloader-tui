@@ -359,6 +359,8 @@ class WorkshopTUI(App):
             else:
                 None
 
+            time_updated = get_time_of_mod(workshopID)
+
             if not workshopID:
                 self.notify("ERROR: Not a valid link or workshop ID.", severity="error")
             elif not workshopID.startswith("https://steamcommunity.com/sharedfiles/filedetails/?id=") and not workshopID.isdigit():
@@ -379,6 +381,7 @@ class WorkshopTUI(App):
                             mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
                             shutil.move(mod_subdirectory, mod_destination)
                             (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
+                            (mod_destination / "time_updated").write_text(workshopID)
                             self.refresh_table()
                             self.notify("Installed sucessfully!")
                 else:
