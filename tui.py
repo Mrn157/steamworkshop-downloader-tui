@@ -338,6 +338,47 @@ class WorkshopTUI(App):
             # yield Static("Project Zomboid | ID: 108600",classes="gameinfo") Remember to make this work in the future
             yield Static("0 mods installed.",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
+    def install_workshop_item(self, workshopID):
+        time_updated = get_time_of_mod(workshopID)
+        appID = get_app_id(workshopID) # rememebr that this passes the variable stored inside workshopID to the function which then that function will use and run with the variable
+        self.notify(f"Attempting to download item with Workshop ID: {workshopID}.")
+        subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"], capture_output=True)
+        root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(workshopID)
+        if appID == 108600: # Project Zomboid
+            mod_directory = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(workshopID) / "mods"
+            game_directory = Path(game_dir).expanduser()
+            # Remember: Iterdir creates smart objects of all top level files and subdirectories
+            for folder in mod_directory.iterdir():
+                # Remember: is_dir() is used to check whether a given path actually points to a directory
+                if folder.is_dir():
+                    mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
+                    mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
+                    update = mod_destination.exists() # Will give True if mod_destinaton.exists()
+                    if update:
+                        shutil.rmtree(mod_destination)
+                    shutil.move(mod_subdirectory, mod_destination)
+                    (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
+                    (mod_destination / "time_updated").write_text(time_updated)
+                    self.refresh_table()
+                    if update:
+                        self.notify("Updated sucessfully!")
+                    else:
+                        self.notify("Installed sucessfully!")
+        else:
+            root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID)
+            game_directory = Path(game_dir).expanduser()
+            mod_destination = game_directory / "mods" / str(workshopID) # EX: /home/mrn1/.config/steamworkshop-downloader-tui/mods/
+            update = mod_destination.exists# Will give True if mod_destinaton.exists()
+            if update: # So if mod_destination does exist then delete it, if not then don't
+                shutil.rmtree(mod_destination)
+            shutil.move(root_downloaded_mod / str(workshopID), mod_destination)
+            (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
+            self.refresh_table()
+            if update:
+                self.notify("Updated sucessfully!")
+            else:
+                self.notify("Installed sucessfully!")
+
     # Add this, without the next line, textual waits for on_mount to be finished before showing first frame
     @work(thread=True)
     # I thought of def compose being a cup while def on_mount is the juice
