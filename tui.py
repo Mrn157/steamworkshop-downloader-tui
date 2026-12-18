@@ -85,6 +85,15 @@ def get_name_of_mod(workshopID): # workshopID is a placeholder variable which th
     name_of_mod = parsed["response"]["publishedfiledetails"][0]["title"]
     return name_of_mod
 
+def get_time_of_mod(workshopID): # workshopID is a placeholder variable which then get moved o/n data =
+    data = urllib.parse.urlencode({"itemcount": 1, "publishedfileids[0]": workshopID}).encode()
+    response = urllib.request.urlopen(api_url, data=data)
+    raw_text = response.read().decode("utf-8")
+    parsed = json.loads(raw_text) # Like urlencode, converts raw_text, in this case,  into a python dictionary
+    # remember goto response goto publishedfile details .....  grab the first item in publishedfiledetails which is the first and only mod,  and assign it to "consumer_app_id":108600-,
+    name_of_mod = parsed["response"]["publishedfiledetails"][0]["time_updated"]
+    return name_of_mod
+
 #######
 # APP #
 #######
@@ -127,7 +136,7 @@ class WorkshopTUI(App):
         table = self.query_one(DataTable)
         if table.row_count >= 1:
             row = table.get_row_at(table.cursor_row) # gets the row of the current row that the cursor is on
-            mod_name = row[0] # 0 is the first cell of a row so its the mod folder name
+            mod_name = row[1] # 0 is the first cell of a row so its the mod folder name
             self.notify(f"Deleting the mod: {mod_name}")
             selected_mod = Path(mods_dir).expanduser() / mod_name
             if (selected_mod).exists():
@@ -147,6 +156,7 @@ class WorkshopTUI(App):
         if table.row_count >= 1:
             row = table.get_row_at(table.cursor_row)
             selected_workshopID = row[2]
+            time_updated = get_time_of_mod(selected_workshopID)
 
             if selected_workshopID == "-":
                 self.notify("ERROR: Workshop ID not found. Try reinstalling with this tool.", severity="error")
@@ -167,6 +177,7 @@ class WorkshopTUI(App):
                                 shutil.rmtree(mod_destination)
                             shutil.move(mod_subdirectory, mod_destination)
                             (mod_destination / "workshop_id").write_text(selected_workshopID) # On the root directory of a mod, create a file with the workshopID
+                            (mod_destination / "time_updated").write_text(selected_workshopID) # On the root directory of a mod, create a file with the workshopID
                             self.refresh_table()
                             self.notify("Updated sucessfully!")
                 else:
