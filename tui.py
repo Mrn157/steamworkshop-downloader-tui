@@ -80,6 +80,7 @@ class DirectoryDialog(ModalScreen):
                 Input(placeholder="E.g ~/Zomboid/mods or /home/mrn1/Zomboid/mods", id="input_dir"),
                 Button("Cancel", id="dir_cancel_button"),
                 Button("Save", id="dir_save_button"),
+                Button("Use Default", id="dir_default_button"),
                 id="dialog"
             ),
         )
@@ -96,6 +97,10 @@ class DirectoryDialog(ModalScreen):
                 self.dismiss(new_dir)
             else:
                 self.notify("Invalid folder. Did you enter it correctly?", severity="error")
+        elif event.button.id == "dir_default_button":
+            new_dir = Path("~/.config/steamworkshop-downloader-tui/").expanduser()
+            Path(config_dir, "config").write_text(str(new_dir))
+            self.dismiss(new_dir)
 
 ##############
 # FUNCTION/S #
