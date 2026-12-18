@@ -303,7 +303,8 @@ class WorkshopTUI(App):
                 if workshop_id.is_file():
                     WmodID = workshop_id.read_text()
 
-            mod_name_from_api = get_name_of_mod(WmodID)
+            if WmodID != "-":
+                mod_name_from_api = get_name_of_mod(WmodID)
 
             # For loop for calculating size
             for item in folder.rglob("*"):
@@ -393,7 +394,8 @@ class WorkshopTUI(App):
                 if workshop_id.is_file():
                     WmodID = workshop_id.read_text()
 
-            mod_name_from_api = get_name_of_mod(WmodID)
+            if WmodID != "-":
+                mod_name_from_api = get_name_of_mod(WmodID)
 
             # For loop for calculating size
             for item in folder.rglob("*"):
