@@ -145,7 +145,7 @@ class WorkshopTUI(App):
         table = self.query_one(DataTable)
         if table.row_count >= 1:
             row = table.get_row_at(table.cursor_row)
-            selected_workshopID = row[1]
+            selected_workshopID = row[2]
 
             if selected_workshopID == "-":
                 self.notify("ERROR: Workshop ID not found. Try reinstalling with this tool.", severity="error")
