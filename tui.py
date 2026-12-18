@@ -298,6 +298,7 @@ class WorkshopTUI(App):
             totalmod_bytes = 0
             totalmod_mb = 0
 
+            mod_name_from_api = "-"
             WmodID = "-"
             for workshop_id in folder.rglob("workshop_id"):
                 if workshop_id.is_file():
