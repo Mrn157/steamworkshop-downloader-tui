@@ -4,7 +4,7 @@
 
 The image below shows the progress of the TUI when this was commited.
 
-![UI Sketch](https://crossroads.hackclub.com/uploads/baa3770506ed0f77f4306fc5894334c75cb3e00c82f47691007622d56daf669e.png)
+![UI Sketch](https://crossroads.hackclub.com/uploads/a8da07b7eab00f068e0728ac42603ce0719d0a749ae8b14952e2eceea89a04cc.png)
 
 ## How to Run
 
@@ -24,6 +24,8 @@ Then run the file with
 
 A TUI Steam Workshop Downloader for terminals. I have learned how to code for what I want in this project. I started off with making it a CLI first then I convert it into a TUI version.
 
+Please feel free to open any issues or contact me, if you find a bug.
+
 ### Why?
 
 I have an currently inactive Project Zomboid server. The Project Zomboid server runs on non-steam
@@ -33,7 +35,7 @@ Downloader only tool so it can be used not just by people who want a terminal to
 Workshop Downloade tool like mine for some reason, but for also to avoid a scenario where a person
 stumbles upon my tool but is disappointed when they find out its a Project Zomboid exclusive tool.
 
-To-do List :
+Idea List :
 
 - [x] Basic Steam Workshop Downloader
 - [x] Make it a TUI
@@ -48,7 +50,7 @@ To-do List :
 - [x] Update Feature
 - [] A feature where a file can be read by the program that automates downloading multiple mods
   
-(Disclaimer: Things in the To-do list can have things removed, added, or modified. This is not final.)
+(Disclaimer: Things in the idea list can have things removed, added, or modified. This is not final.)
 
 ### Help
 
