@@ -61,11 +61,13 @@ class DirectoryDialog(ModalScreen):
 # FUNCTION/S #
 ##############
 
+# API STUFF
+api_url = "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+
 def get_app_id(workshopID): # workshopID is a placeholder variable which then get moved o/n data =
      # API STUFF
-    url = "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
     data = urllib.parse.urlencode({"itemcount": 1, "publishedfileids[0]": workshopID}).encode()
-    response = urllib.request.urlopen(url, data=data)
+    response = urllib.request.urlopen(api_url, data=data)
     raw_text = response.read().decode("utf-8")
     # print(raw_text)
 
@@ -75,9 +77,8 @@ def get_app_id(workshopID): # workshopID is a placeholder variable which then ge
     return app_id # remeber that this hands the app_id back to whoever called this function
 
 def get_name_of_mod(workshopID): # workshopID is a placeholder variable which then get moved o/n data =
-    url = "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
     data = urllib.parse.urlencode({"itemcount": 1, "publishedfileids[0]": workshopID}).encode()
-    response = urllib.request.urlopen(url, data=data)
+    response = urllib.request.urlopen(api_url, data=data)
     raw_text = response.read().decode("utf-8")
     parsed = json.loads(raw_text) # Like urlencode, converts raw_text, in this case,  into a python dictionary
     # remember goto response goto publishedfile details .....  grab the first item in publishedfiledetails which is the first and only mod,  and assign it to "consumer_app_id":108600-,
