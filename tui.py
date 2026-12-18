@@ -57,6 +57,33 @@ class DirectoryDialog(ModalScreen):
             Path(config_dir, "config").write_text(str(new_dir))
             self.dismiss(new_dir)
 
+# INCOMPLETE
+class InstallFromListDialog(ModalScreen):
+    def compose(self):
+        yield Vertical(
+            Static("Enter the list:"),
+            Horizontal(
+                Input(placeholder="E.g ~/Downloads/servermods.txt", id="input_dir"),
+                Button("Cancel", id="dir_cancel_button"),
+                Button("Save", id="dir_download_button"),
+                id="dialog"
+            ),
+        )
+
+    def on_button_pressed(self, event: Button.Pressed):
+        if event.button.id == "dir_cancel_button":
+            self.dismiss()
+        elif event.button.id == "dir_download_button":
+
+            new_dir = Path(self.query_one("#input_dir").value.strip()).expanduser()
+            if new_dir == Path(".").expanduser():
+                self.notify("Please enter a file list.", severity="error")
+            elif new_dir.is_dir():
+                Path(config_dir, "config").write_text(str(new_dir)) # write the new_dir to config file
+                self.dismiss(new_dir)
+            else:
+                self.notify("Invalid file. Did you enter it correctly?", severity="error")
+
 ##############
 # FUNCTION/S #
 ##############
@@ -110,6 +137,7 @@ class WorkshopTUI(App):
         ("u", "update", "Update"),
         ("x", "uninstall", "Uninstall"),
         ("r", "refresh", "Refresh mod list"),
+        ("i", "select_list", "Install from a list"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False)
     ]
@@ -124,6 +152,18 @@ class WorkshopTUI(App):
                 self.notify(f"Directory set to {game_dir}")
                 self.query_one("#display_current_dir_header").update(f"Downloading mods in: {mods_dir}")
         self.push_screen(DirectoryDialog(), manage_directory) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
+    # INCOMPLETE
+    def action_select_list(self):
+        def manage_directory(new_dir):
+            if new_dir:
+                global game_dir, mods_dir # remember mods_dir so it has access to the new game directory
+                game_dir = Path(new_dir).expanduser()
+                mods_dir = game_dir / "mods"
+                self.refresh_table()
+                self.notify(f"Directory set to {game_dir}")
+                self.query_one("#display_current_dir_header").update(f"Downloading mods in: {mods_dir}")
+        self.push_screen(InstallFromListDialog(), manage_directory) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
+        # if new_dir doesnt count as something (not a 0, "" or None) then closing simply does nothing because the if statement got false
 
     def action_move_down(self):
         self.query_one("#ModTableWidget").action_cursor_down()
