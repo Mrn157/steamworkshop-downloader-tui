@@ -6,11 +6,25 @@ The image below shows the progress of the TUI when this was commited.
 
 ![UI Sketch](https://crossroads.hackclub.com/uploads/baa3770506ed0f77f4306fc5894334c75cb3e00c82f47691007622d56daf669e.png)
 
+## How to Run
+
+Linux is the only supported operating system for now. Download the executable from the "Releases" page.
+Make sure you don't download the source code (unless you wanna compile it yourself).
+
+``` sh
+chmod +x steamworkshop-downloader-tui
+```
+Then run the file with
+
+``` sh
+./steamworkshop-downloader-tui
+```
+
 ## Description
 
-A TUI Steam Workshop Downloader for terminals. I will be learning how to code for what I want in this project. I will start off with making it a CLI first then convert it into a TUI version.
+A TUI Steam Workshop Downloader for terminals. I have learned how to code for what I want in this project. I started off with making it a CLI first then I convert it into a TUI version.
 
-## Why?
+### Why?
 
 I have an currently inactive Project Zomboid server. The Project Zomboid server runs on non-steam
 mode so automatically pulling workshop mods is not possbile.  I believe I would love to have a tool that I 
@@ -36,9 +50,9 @@ To-do List :
   
 (Disclaimer: Things in the To-do list can have things removed, added, or modified. This is not final.)
 
-## Help
+### Help
 
-### Why are my mod workshop ID's showing "-"?
+#### Why are my mod workshop ID's showing "-"?
 Likely because that mod has been installed outside of my steam workshop downloader. Reinstall the mod with my tool to make it appear.
 
 ## AI Disclosure
