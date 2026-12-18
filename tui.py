@@ -26,51 +26,6 @@ else:
     Path(game_dir / "mods").mkdir()
     mods_dir = game_dir / "mods"
 
-####################
-# ARCHIVED WIDGETS #  I'll keep the mockup code for now, this is to show protoype mockup befire i switched to DataTable
-####################
-
-'''
-
-class InstalledMods(Static):
-    """Mockup. Can become the the list to show mods installed if possible."""
-
-    def compose(self):
-        with Vertical():
-            yield Static("Common Sense")
-            yield Static("Has Been Read")
-            yield Static("SpawnSelector")
-
-
-class VersionChecker(Static):
-    """Mockup. Can become the one that shows version of a mod if possible."""
-
-    def compose(self):
-        with Vertical():
-            yield Static("1.0.7")
-            yield Static("1.2.5")
-            yield Static("2.1.0")
-
-class UpdateChecker(Static):
-    """Mockup. Can become the the list to show status of whether a mod is outdated maybe if possible."""
-
-    def compose(self):
-        with Vertical():
-            yield Static("Up to date")
-            yield Static("Out of date")
-            yield Static("Up to date")
-
-
-
-class SizeChecker(Static):
-    """Mockup. Can become the the list to size of the installed mod maybe if possible."""
-
-    def compose(self):
-        with Vertical():
-            yield Static("4MB")
-            yield Static("2MB")
-            yield Static("3MB")
-'''
 
 class DirectoryDialog(ModalScreen):
     def compose(self):
@@ -306,26 +261,6 @@ class WorkshopTUI(App):
         yield Header()
         yield Footer()
 
-        ''' Same or similar case to the archived widgets
-
-        # Header
-
-        yield Horizontal(
-            Static("Name", classes="header-column"),
-            Static("Version", classes="header-column"),
-            Static("Status", classes="header-column"),
-            Static("File Size", classes="header-column"),
-            id="column_headers"
-        )
-
-        # Mockup
-        with Vertical():
-            with Horizontal():
-                yield InstalledMods()
-                yield VersionChecker()
-                yield UpdateChecker()
-                yield SizeChecker()
-        '''
         yield Static(f"Downloading mods in: {mods_dir}", id="display_current_dir_header")
         yield DataTable(id="ModTableWidget")
 
