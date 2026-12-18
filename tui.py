@@ -375,7 +375,7 @@ class WorkshopTUI(App):
                     self.refresh_table()
                     self.notify("Installed sucessfully!")
 
-
+    @work(thread=True, group="refresh_table", exclusive=True) # remember that exclusive=True cancels previous runs of all @works that in the group
     # A custom method
     def refresh_table(self):
         self.query_one(DataTable).clear()
