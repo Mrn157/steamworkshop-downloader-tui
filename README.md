@@ -1,3 +1,5 @@
+Note: This branch was created so I can keep working on my project while waiting for the final check.
+
 # SteamWorkshop-Downloader-tui
 
 ## Screenshot
