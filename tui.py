@@ -420,6 +420,7 @@ class WorkshopTUI(App):
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
             totalmod_bytes = 0
+            totalmod_mb = 0
 
             mod_name_from_api = "-"
             local_mod_update_time = "-"
