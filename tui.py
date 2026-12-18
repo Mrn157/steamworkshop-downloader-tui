@@ -310,8 +310,12 @@ class WorkshopTUI(App):
             totalmod_bytes = 0
             totalmod_mb = 0
 
+            # Remember that these variables are to prevent crashes from directories not downloaded from this tool
             mod_name_from_api = "-"
             WmodID = "-"
+            local_mod_update_time = "-"
+            remote_mod_update_time = "-"
+
             for workshop_id in folder.rglob("workshop_id"):
                 if workshop_id.is_file():
                     WmodID = workshop_id.read_text()
@@ -324,7 +328,9 @@ class WorkshopTUI(App):
                     local_mod_update_time = time_updated.read_text()
                     remote_mod_update_time = str(get_time_of_mod(WmodID))
 
-            if local_mod_update_time == remote_mod_update_time:
+            if local_mod_update_time == "-":
+                uptodate_or_outdated = "-"
+            elif local_mod_update_time == remote_mod_update_time:
                 uptodate_or_outdated = "Up to date"
             else:
                 uptodate_or_outdated = "Out of date"
@@ -415,6 +421,11 @@ class WorkshopTUI(App):
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
             totalmod_bytes = 0
+
+            mod_name_from_api = "-"
+            local_mod_update_time = "-"
+            remote_mod_update_time = "-"
+
             mod_name_from_api = "-" # Placeholder, remember I added this so name duplication to non-downloaded by my tool  dont occur
             WmodID = "-"
             for workshop_id in folder.rglob("workshop_id"):
@@ -424,17 +435,17 @@ class WorkshopTUI(App):
             if WmodID != "-":
                 mod_name_from_api = get_name_of_mod(WmodID)
 
-            for time_updated in folder.glob("time_updated"):
+            for time_updated in folder.rglob("time_updated"):
                 if time_updated.is_file():
                     local_mod_update_time = time_updated.read_text()
+                    remote_mod_update_time = str(get_time_of_mod(WmodID))
 
-            remote_mod_update_time = str(get_time_of_mod(WmodID))
-
-            if local_mod_update_time == remote_mod_update_time:
+            if local_mod_update_time == "-":
+                uptodate_or_outdated = "-"
+            elif local_mod_update_time == remote_mod_update_time:
                 uptodate_or_outdated = "Up to date"
             else:
                 uptodate_or_outdated = "Out of date"
-
 
             # For loop for calculating size
             for item in folder.rglob("*"):
