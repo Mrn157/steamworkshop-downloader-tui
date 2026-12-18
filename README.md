@@ -6,9 +6,11 @@ The image below shows the progress of the TUI when this was commited.
 
 ![UI Sketch](https://crossroads.hackclub.com/uploads/a8da07b7eab00f068e0728ac42603ce0719d0a749ae8b14952e2eceea89a04cc.png)
 
-## How to Run
+### Disclaimer
+Linux is the only supported operating system for now. Before installing, you must have the `steamcmd` package installed in your linux distribution. Please check your distribution's way of how to install the package if you don't know how to.
 
-Linux is the only supported operating system for now. Before installing, you must have `steamcmd` installed in your linux distro. Download the executable from the "Releases" page. Make sure you don't download the source code (unless you wanna compile it yourself).
+## How to Run
+Download the executable from the "Releases" page. Make sure you don't download the source code (unless you wanna compile it yourself).
 
 ``` sh
 chmod +x steamworkshop-downloader-tui
