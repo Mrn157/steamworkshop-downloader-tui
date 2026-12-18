@@ -165,7 +165,7 @@ class WorkshopTUI(App):
             self.notify(f"Successfuly deleted the mod: {mod_name}")
             self.refresh_table()
         else:
-            self.notify("Why are you trying to unintall nothing?", severity="error")
+            self.notify("Why are you trying to uninstall nothing?", severity="error")
 
     def action_refresh(self):
         self.refresh_table()
