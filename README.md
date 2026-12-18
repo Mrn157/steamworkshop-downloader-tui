@@ -60,6 +60,9 @@ Idea List :
 #### Why are my mod workshop ID's showing "-"?
 Likely because that mod has been installed outside of my steam workshop downloader. Reinstall the mod with my tool to make it appear.
 
+#### Same thing as the top but for Version
+It is likely because either the mod is not Project Zomboid mod or it is but doesn't list out the modv(V)ersion.
+
 ## AI Disclosure
 
 I have used AI for guided learning. To be clear, I have used it as a tutor, I have not copy pasted
