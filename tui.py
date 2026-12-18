@@ -95,7 +95,7 @@ class DirectoryDialog(ModalScreen):
                 Path(config_dir, "config").write_text(str(new_dir)) # write the new_dir to config file
                 self.dismiss(new_dir)
             else:
-                self.notify("Invalid folder.", severity="error")
+                self.notify("Invalid folder. Did you enter it correctly?", severity="error")
 
 ##############
 # FUNCTION/S #
@@ -347,6 +347,7 @@ class WorkshopTUI(App):
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
             totalmod_bytes = 0
+            totalmod_mb = 0
             WmodID = "-"
             for workshop_id in folder.rglob("workshop_id"):
                 if workshop_id.is_file():
