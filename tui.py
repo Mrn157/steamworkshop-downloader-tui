@@ -74,7 +74,15 @@ def get_app_id(workshopID): # workshopID is a placeholder variable which then ge
     app_id = parsed["response"]["publishedfiledetails"][0]["consumer_app_id"]
     return app_id # remeber that this hands the app_id back to whoever called this function
 
-
+def get_name_of_mod(workshopID): # workshopID is a placeholder variable which then get moved o/n data =
+    url = "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+    data = urllib.parse.urlencode({"itemcount": 1, "publishedfileids[0]": workshopID}).encode()
+    response = urllib.request.urlopen(url, data=data)
+    raw_text = response.read().decode("utf-8")
+    parsed = json.loads(raw_text) # Like urlencode, converts raw_text, in this case,  into a python dictionary
+    # remember goto response goto publishedfile details .....  grab the first item in publishedfiledetails which is the first and only mod,  and assign it to "consumer_app_id":108600-,
+    name_of_mod = parsed["response"]["publishedfiledetails"][0]["title"]
+    return name_of_mod
 
 #######
 # APP #
@@ -282,16 +290,20 @@ class WorkshopTUI(App):
     # I thought of def compose being a cup while def on_mount is the juice
     def on_mount(self):
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
-        modtable.add_columns("Name", "ID", "Version", "File Size") # Remember to add Status for up-to-date/ out of date in the future!
+        modtable.add_columns("Mod Name", "Directory", "ID", "Version", "File Size") # Remember to add Status for up-to-date/ out of date in the future!
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
         for folder in mods_dir.iterdir():
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
             totalmod_bytes = 0
             totalmod_mb = 0
+
             WmodID = "-"
             for workshop_id in folder.rglob("workshop_id"):
                 if workshop_id.is_file():
                     WmodID = workshop_id.read_text()
+
+            mod_name_from_api = get_name_of_mod(WmodID)
+
             # For loop for calculating size
             for item in folder.rglob("*"):
                 if item.is_file():
@@ -312,7 +324,7 @@ class WorkshopTUI(App):
                                 break
 
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(folder.name, WmodID, modversion, f"{totalmod_mb:.2f}MB")
+                modtable.add_row(mod_name_from_api, folder.name, WmodID, modversion, f"{totalmod_mb:.2f}MB")
 
         modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
         self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
@@ -379,6 +391,9 @@ class WorkshopTUI(App):
             for workshop_id in folder.rglob("workshop_id"):
                 if workshop_id.is_file():
                     WmodID = workshop_id.read_text()
+
+            mod_name_from_api = get_name_of_mod(WmodID)
+
             # For loop for calculating size
             for item in folder.rglob("*"):
                 if item.is_file():
@@ -400,7 +415,7 @@ class WorkshopTUI(App):
 
 
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(folder.name, WmodID, modversion, f"{totalmod_mb:.2f}MB")
+                modtable.add_row(mod_name_from_api, folder.name, WmodID, modversion, f"{totalmod_mb:.2f}MB")
 
         modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
         self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
