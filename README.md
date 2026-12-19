@@ -6,7 +6,7 @@ Note: This branch was created so I can keep working on my project while waiting 
 
 The image below shows the progress of the TUI when this was commited.
 
-![UI Sketch](https://crossroads.hackclub.com/uploads/a8da07b7eab00f068e0728ac42603ce0719d0a749ae8b14952e2eceea89a04cc.png)
+![UI Sketch](https://i.ibb.co/xq79HQXC/image.png)
 
 ### Disclaimer
 Linux is the only supported operating system for now. Before installing, you must have the `steamcmd` package installed in your linux distribution. Please check your distribution's way of how to install the package if you don't know how to.
