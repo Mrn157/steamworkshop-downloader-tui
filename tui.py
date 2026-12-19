@@ -340,7 +340,7 @@ class WorkshopTUI(App):
 
         with Static(id="installedbar"):
             # yield Static("Project Zomboid | ID: 108600",classes="gameinfo") Remember to make this work in the future
-            yield Static("0 mods installed.",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
+            yield Static("Loading... Please do not refresh.",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
     def install_workshop_item(self, workshopID, update=False):
         time_updated = str(get_time_of_mod(workshopID))
@@ -447,7 +447,16 @@ class WorkshopTUI(App):
                 modtable.add_row(mod_name_from_api, folder.name, WmodID, modversion, uptodate_or_outdated, f"{totalmod_mb:.2f}MB")
 
         modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
-        self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
+        outdatedcounter = 0
+        for current_row in range(modtable.row_count):
+            row = modtable.get_row_at(current_row)
+            if row[4] == "Out of date":
+                outdatedcounter += 1
+        if outdatedcounter == 0:
+            outdatedcounter = "All mods up to date."
+            self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter}") #.update changes the previous content with the parameter
+        else:
+            self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter} mods are out of date.") #.update changes the previous content with the parameter
 
     @work(thread=True)
     # Nested code will run when the event, which is a Button being pressed occurs.
@@ -535,8 +544,16 @@ class WorkshopTUI(App):
                 modtable.add_row(mod_name_from_api, folder.name, WmodID, modversion, uptodate_or_outdated, f"{totalmod_mb:.2f}MB")
 
         modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
-        self.query_one("#mod_counter").update(f"{modcounter} mods installed.") #.update changes the previous content with the parameter
-
+        outdatedcounter = 0
+        for current_row in range(modtable.row_count):
+            row = modtable.get_row_at(current_row)
+            if row[4] == "Out of date":
+                outdatedcounter += 1
+        if outdatedcounter == 0:
+            outdatedcounter = "All mods up to date."
+            self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter}") #.update changes the previous content with the parameter
+        else:
+            self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter} mods are out of date.") #.update changes the previous content with the parameter
 
 
 if __name__ == "__main__":
