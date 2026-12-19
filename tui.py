@@ -359,7 +359,8 @@ class WorkshopTUI(App):
             yield Static("Loading...",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
     def install_workshop_item(self, workshopID, update=False):
-        shutil.rmtree(staging_directory) # Remember that this fixed corrupted/malfunctioning staging directory
+        if staging_directory.exists():
+            shutil.rmtree(staging_directory) # Remember that this fixed corrupted/malfunctioning staging directory
         time_updated = str(get_time_of_mod(workshopID))
         appID = get_app_id(workshopID) # rememebr that this passes the variable stored inside workshopID to the function which then that function will use and run with the variable
         if update:
