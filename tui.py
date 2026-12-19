@@ -201,7 +201,7 @@ class WorkshopTUI(App):
             if selected_workshopID == "-":
                 self.notify("ERROR: Workshop ID not found. Try reinstalling with this tool.", severity="error")
             else:
-                self.install_workshop_item(selected_workshopID)
+                self.install_workshop_item(selected_workshopID, update=True)
         else:
             self.notify("Why are you trying to update nothing?", severity="error")
 
@@ -309,10 +309,14 @@ class WorkshopTUI(App):
             # yield Static("Project Zomboid | ID: 108600",classes="gameinfo") Remember to make this work in the future
             yield Static("0 mods installed.",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
-    def install_workshop_item(self, workshopID):
+    def install_workshop_item(self, workshopID, update=False):
         time_updated = str(get_time_of_mod(workshopID))
         appID = get_app_id(workshopID) # rememebr that this passes the variable stored inside workshopID to the function which then that function will use and run with the variable
-        self.notify(f"Attempting to download item with Workshop ID: {workshopID}.")
+        if update:
+            self.notify(f"Attempting to update item with Workshop ID: {workshopID}.")
+        else:
+            self.notify(f"Attempting to download item with Workshop ID: {workshopID}")
+
         subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"], capture_output=True)
         root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(workshopID)
         if appID == 108600: # Project Zomboid
