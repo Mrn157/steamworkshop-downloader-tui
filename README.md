@@ -57,6 +57,20 @@ Idea List :
 
 ### Help
 
+#### How do I use install from list?
+Enter a file and the file must be formatted like this:
+
+``` 
+https://steamcommunity.com/sharedfiles/filedetails/?id=3781486512
+https://steamcommunity.com/workshop/filedetails/?id=2875848298
+https://steamcommunity.com/sharedfiles/filedetails/?id=3781486512
+https://steamcommunity.com/sharedfiles/filedetails/?id=3712105107
+https://steamcommunity.com/sharedfiles/filedetails/?id=3775549570
+https://steamcommunity.com/sharedfiles/filedetails/?id=3816324722
+https://steamcommunity.com/sharedfiles/filedetails/?id=2875848298
+```
+You can see in 2nd line that the link is different, but it is supported.
+
 #### Why are my mod workshop ID's showing "-"?
 Likely because that mod has been installed outside of my steam workshop downloader. Reinstall the mod with my tool to make it appear.
 
