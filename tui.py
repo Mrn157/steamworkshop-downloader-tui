@@ -129,6 +129,8 @@ def get_time_of_mod(workshopID): # workshopID is a placeholder variable which th
 class WorkshopTUI(App):
     TITLE = "Steam Workshop Downloader TUI by Mrn1"
 
+    refreshing = False
+
     BINDINGS = [
         # Mockup UI
         # ("B", "placeholder", "Browse to install a workshop item"), Remember to consider this in the future
@@ -226,7 +228,10 @@ class WorkshopTUI(App):
 
     def action_refresh(self):
         self.refresh_table()
-        self.notify("Refreshing mod table...", timeout=0.9)
+        if self.refreshing:
+            self.notify("Mod list is already refreshing.", severity="error")
+        else:
+            self.notify("Refreshing mod table...", timeout=0.9)
 
     @work(thread=True)
     def action_update(self):
@@ -349,7 +354,7 @@ class WorkshopTUI(App):
 
         with Static(id="installedbar"):
             # yield Static("Project Zomboid | ID: 108600",classes="gameinfo") Remember to make this work in the future
-            yield Static("Loading... Please do not refresh.",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
+            yield Static("Loading...",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
     def install_workshop_item(self, workshopID, update=False):
         shutil.rmtree(staging_directory) # Remember that this fixed corrupted/malfunctioning staging directory
@@ -401,6 +406,9 @@ class WorkshopTUI(App):
     @work(thread=True)
     # I thought of def compose being a cup while def on_mount is the juice
     def on_mount(self):
+        if self.refreshing:
+            return
+        self.refreshing = True
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
         modtable.add_columns("Mod Name", "Directory", "ID", "Version", "Status", "File Size") # Remember to add Status for up-to-date/ out of date in the future!
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
@@ -467,6 +475,7 @@ class WorkshopTUI(App):
             self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter}") #.update changes the previous content with the parameter
         else:
             self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter} mods are out of date.") #.update changes the previous content with the parameter
+        self.refreshing = False
 
     @work(thread=True)
     # Nested code will run when the event, which is a Button being pressed occurs.
@@ -495,7 +504,10 @@ class WorkshopTUI(App):
     @work(thread=True)
     # A custom method
     def refresh_table(self):
-        self.query_one("#mod_counter").update("Loading... Please do not refresh.") #.update changes the previous content with the parameter
+        if self.refreshing:
+            return # Does not run the code after this if is_refreshing = True
+        self.refreshing = True
+        self.query_one("#mod_counter").update("Loading...") #.update changes the previous content with the parameter
         self.query_one(DataTable).clear()
 
         # Basically this was copy of  what def on_mount(self): does, but this one does what the other does, but on command and also tweaked.
@@ -566,6 +578,7 @@ class WorkshopTUI(App):
             self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter}") #.update changes the previous content with the parameter
         else:
             self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter} mods are out of date.") #.update changes the previous content with the parameter
+        self.is_refreshing = False
 
 
 if __name__ == "__main__":
