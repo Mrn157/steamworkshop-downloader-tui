@@ -344,6 +344,7 @@ class WorkshopTUI(App):
             yield Static("Loading... Please do not refresh.",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
     def install_workshop_item(self, workshopID, update=False):
+        shutil.rmtree(staging_directory) # Remember that this fixed corrupted/malfunctioning staging directory
         time_updated = str(get_time_of_mod(workshopID))
         appID = get_app_id(workshopID) # rememebr that this passes the variable stored inside workshopID to the function which then that function will use and run with the variable
         if update:
@@ -377,7 +378,7 @@ class WorkshopTUI(App):
             root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID)
             game_directory = Path(game_dir).expanduser()
             mod_destination = game_directory / "mods" / str(workshopID) # EX: /home/mrn1/.config/steamworkshop-downloader-tui/mods/
-            update = mod_destination.exists# Will give True if mod_destinaton.exists()
+            update = mod_destination.exists() # Will give True if mod_destinaton.exists()
             if update: # So if mod_destination does exist then delete it, if not then don't
                 shutil.rmtree(mod_destination)
             shutil.move(root_downloaded_mod / str(workshopID), mod_destination)
