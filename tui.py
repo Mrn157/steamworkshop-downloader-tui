@@ -157,6 +157,7 @@ class WorkshopTUI(App):
             # outdated_workshop_id will hold a value and loop through each value in the list
             for outdated_workshop_id in outdated_ids:
                 self.install_workshop_item(outdated_workshop_id, update=True)
+            self.notify("All outdated mods sucessfully updated!", severity="warning")
 
     def action_select_directory(self):
         def manage_directory(new_dir):
