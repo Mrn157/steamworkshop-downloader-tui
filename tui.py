@@ -63,7 +63,8 @@ class DirectoryDialog(ModalScreen):
 class InstallFromListDialog(ModalScreen):
     def compose(self):
         yield Vertical(
-            Static("Enter the list:"),
+            Static("This lets you download mods from a list, useful for bulk downloading and sending to people."),
+            Static("Enter file location:"),
             Horizontal(
                 Input(placeholder="E.g ~/Downloads/servermods.txt", id="input_file_list"),
                 Button("Cancel", id="dir_cancel_button"),
@@ -142,6 +143,7 @@ class WorkshopTUI(App):
         ("x", "uninstall", "Uninstall"),
         ("r", "refresh", "Refresh"),
         ("i", "select_list", "Install List"),
+        ("e", "export_list", "Export List"),
         ("c", "select_directory", "Select game directory"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False),
@@ -199,6 +201,15 @@ class WorkshopTUI(App):
                 self.install_workshop_item(individual_mod)
         # Make it a warning to differentiate from other notifications
         self.notify("Finished dowloading all mods in the list!", severity="warning")
+
+    @work(thread=True)
+    def export_list(self, export_list):
+        modtable = self.query_one(DataTable)
+        export_lines = []
+        for folder in mods_dir.iterdir():
+            None
+
+
 
     def action_move_down(self):
         self.query_one("#ModTableWidget").action_cursor_down()
