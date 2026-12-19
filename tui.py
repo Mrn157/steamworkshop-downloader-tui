@@ -57,7 +57,7 @@ class DirectoryDialog(ModalScreen):
             new_dir = Path("~/.config/steamworkshop-downloader-tui/").expanduser()
             Path(config_dir, "config").write_text(str(new_dir))
             self.dismiss(new_dir)
-# INCOMPLETE
+
 class InstallFromListDialog(ModalScreen):
     def compose(self):
         yield Vertical(
@@ -150,7 +150,7 @@ class WorkshopTUI(App):
                 self.notify(f"Directory set to {game_dir}")
                 self.query_one("#display_current_dir_header").update(f"Downloading mods in: {mods_dir}")
         self.push_screen(DirectoryDialog(), manage_directory) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
-    # INCOMPLETE
+
     def action_select_list(self):
         def list_downloader(download_list):
             if download_list:
