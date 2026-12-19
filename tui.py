@@ -172,7 +172,8 @@ class WorkshopTUI(App):
                 global game_dir, mods_dir # remember mods_dir so it has access to the new game directory
                 game_dir = Path(new_dir).expanduser()
                 mods_dir = game_dir / "mods"
-                self.notify("Unable to refresh mod table! Please refresh it after the other mod list is done.", severity="error", timeout=6)
+                if self.refreshing:
+                    self.notify("Unable to refresh mod table! Please refresh it after the other mod list is done.", severity="error", timeout=6)
                 self.refresh_table()
                 self.notify(f"Directory set to {game_dir}", timeout=0.9)
                 self.query_one("#display_current_dir_header").update(f"Downloading mods in: {mods_dir}")
@@ -228,11 +229,11 @@ class WorkshopTUI(App):
             self.notify("Why are you trying to uninstall nothing?", severity="error")
 
     def action_refresh(self):
-        self.refresh_table()
         if self.refreshing:
             self.notify("Mod list is already refreshing.", severity="error")
         else:
             self.notify("Refreshing mod table...", timeout=0.9)
+            self.refresh_table()
 
     @work(thread=True)
     def action_update(self):
@@ -579,7 +580,8 @@ class WorkshopTUI(App):
             self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter}") #.update changes the previous content with the parameter
         else:
             self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter} mods are out of date.") #.update changes the previous content with the parameter
-        self.is_refreshing = False
+
+        self.refreshing = False
 
 
 if __name__ == "__main__":
