@@ -79,6 +79,7 @@ class InstallFromListDialog(ModalScreen):
                 self.notify("Please enter a file list.", severity="error")
             elif download_list.is_file():
                 self.dismiss(download_list)
+                self.app.download_list(download_list)
             else:
                 self.notify("Invalid file. Did you enter it correctly?", severity="error")
 
@@ -154,18 +155,24 @@ class WorkshopTUI(App):
     def action_select_list(self):
         def list_downloader(download_list):
             if download_list:
-                data_in_list = download_list.read_text(errors="ignore") # to avoid crash from unrecognised symbols
-                for line in data_in_list.splitlines():
-                    if line.startswith("https://steamcommunity.com/sharedfiles/filedetails/?id="):
-                        individual_mod = line.split("=", 1)[1]
-                        self.install_workshop_item(individual_mod)
-                    if line.startswith("https://steamcommunity.com/workshop/filedetails/?id="):
-                        individual_mod = line.split("=", 1)[1]
-                        self.install_workshop_item(individual_mod)
-                self.refresh_table()
+                self.download_list(download_list)
                 self.notify(f"All mods installed!")
-        self.push_screen(InstallFromListDialog(), list_downloader) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
+        self.push_screen(InstallFromListDialog()) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
         # if new_dir doesnt count as something (not a 0, "" or None) then closing simply does nothing because the if statement got false
+
+    @work(thread=True)
+    def download_list(self, download_list):
+        data_in_list = download_list.read_text(errors="ignore") # to avoid crash from unrecognised symbols
+        self.notify("Downloading all mods from the list, this may take a while.", severity="warning")
+        for line in data_in_list.splitlines():
+            if line.startswith("https://steamcommunity.com/sharedfiles/filedetails/?id="):
+                individual_mod = line.split("=", 1)[1]
+                self.install_workshop_item(individual_mod)
+            if line.startswith("https://steamcommunity.com/workshop/filedetails/?id="):
+                individual_mod = line.split("=", 1)[1]
+                self.install_workshop_item(individual_mod)
+        # Make it a warning to differentiate from other notifications
+        self.notify("Finished dowloading all mods in the list!", severity="warning")
 
     def action_move_down(self):
         self.query_one("#ModTableWidget").action_cursor_down()
