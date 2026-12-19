@@ -141,7 +141,9 @@ class WorkshopTUI(App):
         ("i", "select_list", "Install List"),
         ("c", "select_directory", "Select game directory"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
-        Binding("k", "move_up", "Move up in the mod list", show=False)
+        Binding("k", "move_up", "Move up in the mod list", show=False),
+        Binding("h", "move_left", "Move up in the mod list", show=False),
+        Binding("l", "move_right", "Move up in the mod list", show=False)
     ]
 
     @work(thread=True)
@@ -200,6 +202,12 @@ class WorkshopTUI(App):
 
     def action_move_up(self):
         self.query_one("#ModTableWidget").action_cursor_up()
+
+    def action_move_left(self):
+        self.query_one("#ModTableWidget").action_cursor_left()
+
+    def action_move_right(self):
+        self.query_one("#ModTableWidget").action_cursor_right()
 
     @work(thread=True)
     def action_uninstall(self):
