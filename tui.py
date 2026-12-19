@@ -217,7 +217,7 @@ class WorkshopTUI(App):
 
     def action_refresh(self):
         self.refresh_table()
-        self.notify("Refreshed the mod table.")
+        self.notify("Refreshing mod table...", timeout=0.9)
 
     @work(thread=True)
     def action_update(self):
@@ -482,8 +482,10 @@ class WorkshopTUI(App):
             else:
                 self.install_workshop_item(workshopID=workshopID)
 
+    @work(thread=True)
     # A custom method
     def refresh_table(self):
+        self.query_one("#mod_counter").update("Loading... Please do not refresh.") #.update changes the previous content with the parameter
         self.query_one(DataTable).clear()
 
         # Basically this was copy of  what def on_mount(self): does, but this one does what the other does, but on command and also tweaked.
