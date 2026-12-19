@@ -172,6 +172,7 @@ class WorkshopTUI(App):
                 global game_dir, mods_dir # remember mods_dir so it has access to the new game directory
                 game_dir = Path(new_dir).expanduser()
                 mods_dir = game_dir / "mods"
+                self.notify("Unable to refresh mod table! Please refresh it after the other mod list is done.", severity="error", timeout=6)
                 self.refresh_table()
                 self.notify(f"Directory set to {game_dir}", timeout=0.9)
                 self.query_one("#display_current_dir_header").update(f"Downloading mods in: {mods_dir}")
