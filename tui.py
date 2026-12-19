@@ -146,6 +146,7 @@ class WorkshopTUI(App):
 
     @work(thread=True)
     def action_all_outdated_updater(self):
+        self.notify("Attemping to update all outdated mods...", severity="warning")
         table = self.query_one(DataTable)
         outdated_ids = [] # To track outdated ids
 
