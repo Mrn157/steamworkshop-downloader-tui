@@ -130,6 +130,7 @@ class WorkshopTUI(App):
     TITLE = "Steam Workshop Downloader TUI by Mrn1"
 
     refreshing = False
+    number_must_match = 0
 
     BINDINGS = [
         # Mockup UI
@@ -172,8 +173,6 @@ class WorkshopTUI(App):
                 global game_dir, mods_dir # remember mods_dir so it has access to the new game directory
                 game_dir = Path(new_dir).expanduser()
                 mods_dir = game_dir / "mods"
-                if self.refreshing:
-                    self.notify("Unable to refresh mod table! Please refresh it after the other mod list is done.", severity="error", timeout=6)
                 self.refresh_table()
                 self.notify(f"Directory set to {game_dir}", timeout=0.9)
                 self.query_one("#display_current_dir_header").update(f"Downloading mods in: {mods_dir}")
@@ -229,11 +228,11 @@ class WorkshopTUI(App):
             self.notify("Why are you trying to uninstall nothing?", severity="error")
 
     def action_refresh(self):
-        if self.refreshing:
-            self.notify("Mod list is already refreshing.", severity="error")
-        else:
+        if not self.refreshing:
             self.notify("Refreshing mod table...", timeout=0.9)
             self.refresh_table()
+        else:
+            self.notify("Already refreshing mod table.", severity="error")
 
     @work(thread=True)
     def action_update(self):
@@ -415,70 +414,7 @@ class WorkshopTUI(App):
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
         modtable.add_columns("Mod Name", "Directory", "ID", "Version", "Status", "File Size") # Remember to add Status for up-to-date/ out of date in the future!
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
-        for folder in mods_dir.iterdir():
-            # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
-            totalmod_bytes = 0
-            totalmod_mb = 0
-
-            # Remember that these variables are to prevent crashes from directories not downloaded from this tool
-            mod_name_from_api = "-"
-            WmodID = "-"
-            local_mod_update_time = "-"
-            remote_mod_update_time = "-"
-
-            for workshop_id in folder.rglob("workshop_id"):
-                if workshop_id.is_file():
-                    WmodID = workshop_id.read_text()
-
-            if WmodID != "-":
-                mod_name_from_api = get_name_of_mod(WmodID)
-
-            for time_updated in folder.rglob("time_updated"):
-                if time_updated.is_file():
-                    local_mod_update_time = time_updated.read_text()
-                    remote_mod_update_time = str(get_time_of_mod(WmodID))
-
-            if local_mod_update_time == "-":
-                uptodate_or_outdated = "-"
-            elif local_mod_update_time == remote_mod_update_time:
-                uptodate_or_outdated = "Up to date"
-            else:
-                uptodate_or_outdated = "Out of date"
-
-            # For loop for calculating size
-            for item in folder.rglob("*"):
-                if item.is_file():
-                    totalmod_bytes += item.stat().st_size # .st_size gets the size of a file in bytes
-                    totalmod_mb = totalmod_bytes / (1024 * 1024)
-
-            modversion = "-"
-            for modinfo in folder.rglob("mod.info"):
-                if modinfo.exists():
-                    if modinfo.is_file():
-                        data = modinfo.read_text(errors="ignore") # to avoid crash from unrecognised symbols
-                        for line in data.splitlines():
-                            if line.startswith("modversion="):
-                                modversion = line.split("=", 1)[1]
-                                break
-                            if line.startswith("modVersion="):
-                                modversion = line.split("=", 1)[1]
-                                break
-
-            if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(mod_name_from_api, folder.name, WmodID, modversion, uptodate_or_outdated, f"{totalmod_mb:.2f}MB")
-
-        modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
-        outdatedcounter = 0
-        for current_row in range(modtable.row_count):
-            row = modtable.get_row_at(current_row)
-            if row[4] == "Out of date":
-                outdatedcounter += 1
-        if outdatedcounter == 0:
-            outdatedcounter = "All mods up to date."
-            self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter}") #.update changes the previous content with the parameter
-        else:
-            self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter} mods are out of date.") #.update changes the previous content with the parameter
-        self.refreshing = False
+        self.refresh_table()
 
     @work(thread=True)
     # Nested code will run when the event, which is a Button being pressed occurs.
@@ -507,9 +443,10 @@ class WorkshopTUI(App):
     @work(thread=True)
     # A custom method
     def refresh_table(self):
-        if self.refreshing:
-            return # Does not run the code after this if is_refreshing = True
         self.refreshing = True
+        self.number_must_match += 1
+        # Since this isnt on a loop it doesnt change, so when its called in the for loop the variable still set to dis value
+        current_number = self.number_must_match
         self.query_one("#mod_counter").update("Loading...") #.update changes the previous content with the parameter
         self.query_one(DataTable).clear()
 
@@ -518,6 +455,8 @@ class WorkshopTUI(App):
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
 
         for folder in mods_dir.iterdir():
+            if current_number != self.number_must_match:
+                return
             # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
             totalmod_bytes = 0
             totalmod_mb = 0
@@ -566,7 +505,8 @@ class WorkshopTUI(App):
                                 modversion = line.split("=", 1)[1]
                                 break
 
-
+            if current_number != self.number_must_match:
+                return
             if folder.is_dir(): # Remember So only folders are listed
                 modtable.add_row(mod_name_from_api, folder.name, WmodID, modversion, uptodate_or_outdated, f"{totalmod_mb:.2f}MB")
 
@@ -582,8 +522,8 @@ class WorkshopTUI(App):
         else:
             self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter} mods are out of date.") #.update changes the previous content with the parameter
 
-        self.refreshing = False
-
+        if current_number == self.number_must_match: # Only the new refresher will set the variable to False
+            self.refreshing = False
 
 if __name__ == "__main__":
     WorkshopTUI().run()
