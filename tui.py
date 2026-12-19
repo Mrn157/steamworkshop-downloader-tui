@@ -201,36 +201,7 @@ class WorkshopTUI(App):
             if selected_workshopID == "-":
                 self.notify("ERROR: Workshop ID not found. Try reinstalling with this tool.", severity="error")
             else:
-                appID = get_app_id(selected_workshopID) # rememebr that this passes the variable stored inside workshopID to the function which then that function will use and run with the variable
-                self.notify(f"Attempting to update item with Workshop ID: {selected_workshopID}.")
-                subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(selected_workshopID), "+quit"], capture_output=True)
-                if appID == 108600: # Project Zomboid
-                    mod_directory = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(selected_workshopID) / "mods"
-                    game_directory = Path(game_dir).expanduser()
-                    # Remember: Iterdir creates smart objects of all top level files and subdirectories
-                    for folder in mod_directory.iterdir():
-                        # Remember: is_dir() is used to check whether a given path actually points to a directory
-                        if folder.is_dir():
-                            mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
-                            mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
-                            if (mod_destination).exists():
-                                shutil.rmtree(mod_destination)
-                            shutil.move(mod_subdirectory, mod_destination)
-                            (mod_destination / "workshop_id").write_text(selected_workshopID) # On the root directory of a mod, create a file with the workshopID
-                            (mod_destination / "time_updated").write_text(str(time_updated)) # On the root directory of a mod, create a file with the workshopID
-                            self.refresh_table()
-                            self.notify("Updated sucessfully!")
-                else:
-                    root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(selected_workshopID)
-                    game_directory = Path(game_dir).expanduser() # Example: ~/.config/steamworkshop-downloader-tui/
-                    # Remember: Iterdir creates smart objects of all top level files and subdirectories
-                    mod_destination = game_directory / "mods" # EX: /home/mrn1/BO3/BO4HUD
-                    if (mod_destination / selected_workshopID).exists():
-                        shutil.rmtree(mod_destination / selected_workshopID)
-                    shutil.move(root_downloaded_mod, mod_destination)
-                    (mod_destination / selected_workshopID /  "workshop_id").write_text(selected_workshopID) # On the root directory of a mod, create a file with the workshopID
-                    self.refresh_table()
-                    self.notify("Updated sucessfully!")
+                self.install_workshop_item(selected_workshopID)
         else:
             self.notify("Why are you trying to update nothing?", severity="error")
 
