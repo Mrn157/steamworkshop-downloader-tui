@@ -169,7 +169,7 @@ class WorkshopTUI(App):
                 game_dir = Path(new_dir).expanduser()
                 mods_dir = game_dir / "mods"
                 self.refresh_table()
-                self.notify(f"Directory set to {game_dir}")
+                self.notify(f"Directory set to {game_dir}", timeout=0.9)
                 self.query_one("#display_current_dir_header").update(f"Downloading mods in: {mods_dir}")
         self.push_screen(DirectoryDialog(), manage_directory) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
 
