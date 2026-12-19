@@ -134,12 +134,29 @@ class WorkshopTUI(App):
         ("c", "select_directory", "Select game directory"),
         # ("G", "placeholder4", "Change Game"), Rememeber to consider this in the future
         ("u", "update", "Update"),
+        ("U", "all_outdated_updater", "Update all outdated"),
         ("x", "uninstall", "Uninstall"),
         ("r", "refresh", "Refresh mod list"),
         ("i", "select_list", "Install from a list"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False)
     ]
+
+    @work(thread=True)
+    def action_all_outdated_updater(self):
+        table = self.query_one(DataTable)
+        outdated_ids = [] # To track outdated ids
+
+        for current_row in range(table.row_count): # remember that this will repeat code for how many rows there are in the table
+            row = table.get_row_at(current_row)
+            if row[4] == "Out of date" and row[2] != "-":
+                outdated_ids.append(row[2]) # append adds the value in row [2] (is ID) to the end of the list
+        if not outdated_ids:
+            self.notify("All mods are already up to date.", severity="error")
+        else:
+            # outdated_workshop_id will hold a value and loop through each value in the list
+            for outdated_workshop_id in outdated_ids:
+                self.install_workshop_item(outdated_workshop_id, update=True)
 
     def action_select_directory(self):
         def manage_directory(new_dir):
