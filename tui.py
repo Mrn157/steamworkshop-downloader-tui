@@ -133,13 +133,13 @@ class WorkshopTUI(App):
         # Mockup UI
         # ("B", "placeholder", "Browse to install a workshop item"), Remember to consider this in the future
         ("Ctrl+Q", "nothing", "Exit"),
-        ("c", "select_directory", "Select game directory"),
         # ("G", "placeholder4", "Change Game"), Rememeber to consider this in the future
+        ("U", "all_outdated_updater", "Update All"),
         ("u", "update", "Update"),
-        ("U", "all_outdated_updater", "Update all outdated"),
         ("x", "uninstall", "Uninstall"),
-        ("r", "refresh", "Refresh mod list"),
-        ("i", "select_list", "Install from a list"),
+        ("r", "refresh", "Refresh"),
+        ("i", "select_list", "Install List"),
+        ("c", "select_directory", "Select game directory"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False)
     ]
