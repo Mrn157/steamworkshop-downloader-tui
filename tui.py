@@ -44,6 +44,29 @@ else:
     mods_dir = game_dir / "mods"
 
 
+
+# ###################
+# DOWNLOAD STEAMCMD #
+# #################
+
+
+if user_os == "Linux":
+    url = "https://client-update.steamstatic.com/installer/steamcmd_linux.tar.gz"
+    steamcmd_download_temp_dir = Path("~/.cache").expanduser()
+    save_path = steamcmd_download_temp_dir / "steamcmd.zip"
+    urllib.request.urlretrieve(url, save_path)
+elif user_os == "Windows":
+    url = "https://client-update.steamstatic.com/installer/steamcmd.zip"
+    steamcmd_download_temp_dir = Path("~/AppData/Local/Temp").expanduser()
+    save_path = steamcmd_download_temp_dir / "steamcmd.zip"
+    urllib.request.urlretreieve(url, save_path)
+else:
+    None
+
+###3#######
+# WIDGETS #
+###########
+
 class DirectoryDialog(ModalScreen):
     def compose(self):
         yield Vertical(
