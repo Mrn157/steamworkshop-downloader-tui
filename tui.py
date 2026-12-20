@@ -238,8 +238,8 @@ class WorkshopTUI(App):
 
         for current_row in range(table.row_count): # remember that this will repeat code for how many rows there are in the table
             row = table.get_row_at(current_row)
-            if row[4] == "Out of date" and row[2] != "-":
-                outdated_ids.append(row[2]) # append adds the value in row [2] (is ID) to the end of the list
+            if row[5] == "Out of date" and row[3] != "-":
+                outdated_ids.append(row[3]) # append adds the value in row [3] (is ID) to the end of the list
         if not outdated_ids:
             self.notify("All mods are already up to date.", severity="error")
         else:
@@ -343,9 +343,19 @@ class WorkshopTUI(App):
     @work(thread=True)
     def action_update(self):
         table = self.query_one(DataTable)
+        if self.selected_mods:
+            selected_mods_to_dir = list(self.selected_mods)
+            # This for loop loops, updating the each worksohp items in the list, until the list runs out
+            for mod_name in selected_mods_to_dir: # Remember that each item in the list becomes mod_name E.g CommonSense
+                mod_path = mods_dir / mod_name
+                for mod in (mod_path).rglob("workshop_id"): # Remember that variable mod will point to workshop_id file
+                    wmodID = mod.read_text()
+                    self.install_workshop_item(wmodID, update=True)
+            self.selected_mods.clear()
+            return
         if table.row_count >= 1:
             row = table.get_row_at(table.cursor_row)
-            selected_workshopID = row[2]
+            selected_workshopID = row[3]
             time_updated = get_time_of_mod(selected_workshopID)
 
             if selected_workshopID == "-":
