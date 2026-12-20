@@ -58,7 +58,7 @@ Idea List :
 ### Help
 
 #### How do I use install from list?
-Enter a file and the file must be formatted like this:
+The TUI has a export and installer for mod lists. If u wanna create a list  manually, a file must be formatted like this:
 
 ``` 
 https://steamcommunity.com/sharedfiles/filedetails/?id=3781486512
