@@ -63,12 +63,17 @@ if user_os == "Linux":
             tar.extractall(path=config_dir / "steamcmd")
         shutil.rmtree(steamcmd_download_temp_dir)
 elif user_os == "Windows":
-    url = "https://client-update.steamstatic.com/installer/steamcmd.zip"
-    steamcmd_download_temp_dir = Path("~/AppData/Local/Temp").expanduser()
-    save_path = steamcmd_download_temp_dir / "steamcmd.zip"
-    urllib.request.urlretreieve(url, save_path)
+    if not (config_dir / "steamcmd").is_dir():
+        steamcmd_download_temp_dir = Path("~/.cache/steamworkshop-downloader-tui").expanduser()
+        steamcmd_download_temp_dir.mkdir(exist_ok=True)
+        url = "https://client-update.steamstatic.com/installer/steamcmd.zip"
+        save_path = steamcmd_download_temp_dir / "steamcmd.zip"
+        urrlib.request.retrieve(url, save_path)
+        with tarfile.open(save_path, "r:gz") as tar: # U need to open the archive first before u can extractall
+            tar.extractlall(path=config_dir / "steamcmd")
+        shutil.rmtree(steamcmd_download_temp_dir)
 else:
-    None
+    self.notify("Sorry. Your Operating System is not supported for automatic SteamCMD downloading.")
 
 ###3#######
 # WIDGETS #
