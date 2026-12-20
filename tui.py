@@ -16,14 +16,25 @@ from textual.widgets import Button, Footer, Header, Static, Input, DataTable
 user_os = platform.system()
 
 # This is a temporary folder, where steamcmd downloads things to.
-staging_directory = Path("~/.cache").expanduser() / ".steamcmdtmp"
-Path("~/.config/steamworkshop-downloader-tui").expanduser().mkdir(parents=True, exist_ok=True)
-config_dir = Path("~/.config/steamworkshop-downloader-tui").expanduser()
+
+if user_os == "Linux":
+    staging_directory = Path("~/.cache").expanduser() / ".steamcmdtmp"
+    Path("~/.config/steamworkshop-downloader-tui").expanduser().mkdir(parents=True, exist_ok=True)
+    config_dir = Path("~/.config/steamworkshop-downloader-tui/").expanduser()
+elif user_os == "Windows":
+    staging_directory = Path("~/AppData/Local/Temp").expanduser() / ".steamcmdtmp"
+    Path("~/AppData/Roaming/steamworkshop-downloader-tui").expanduser().mkdir(parents=True, exist_ok=True)
+    config_dir = Path("~/AppData/Roaming/steamworkshop-downloader-tui").expanduser()
+else:
+    staging_directory = Path("~/.cache").expanduser() / ".steamcmdtmp" # Same as linux, maybe for now
+    Path("~/.config/steamworkshop-downloader-tui").expanduser().mkdir(parents=True, exist_ok=True)
+    config_dir = Path("~/.config/steamworkshop-downloader-tui").expanduser()
+
 if (config_dir / "config").exists():
-    # Default game_dir
     game_dir = Path((config_dir / "config").read_text()).expanduser()
 else:
-    game_dir = config_dir
+    game_dir = config_dir # If config doesnt exist, use default folder
+
 if (game_dir / "mods").is_dir():
     mods_dir = Path(game_dir / "mods").expanduser()
 else:
