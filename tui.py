@@ -216,7 +216,7 @@ class WorkshopTUI(App):
         output = "\n".join(export_lines) # \n to indiciate new line, to seperate, .join makes the whole list (export_lines) into a single string
         list_path = (mods_dir / "mods.txt")
         (mods_dir / "mods.txt").write_text(output)
-        self.notify(f"{total_mods} exported! File exported to: {list_path}", timeout=3)
+        self.notify(f"{total_mods} mods exported! File exported to: {list_path}", timeout=3)
 
 
 
