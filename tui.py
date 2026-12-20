@@ -68,9 +68,8 @@ elif user_os == "Windows":
         steamcmd_download_temp_dir.mkdir(exist_ok=True)
         url = "https://client-update.steamstatic.com/installer/steamcmd.zip"
         save_path = steamcmd_download_temp_dir / "steamcmd.zip"
-        urrlib.request.retrieve(url, save_path)
-        with tarfile.open(save_path, "r:gz") as tar: # U need to open the archive first before u can extractall
-            tar.extractlall(path=config_dir / "steamcmd")
+        urrlib.request.urlretrieve(url, save_path)
+        # ADD EXTRATER here
         shutil.rmtree(steamcmd_download_temp_dir)
 else:
     self.notify("Sorry. Your Operating System is not supported for automatic SteamCMD downloading.")
@@ -630,7 +629,7 @@ class WorkshopTUI(App):
         outdatedcounter = 0
         for current_row in range(modtable.row_count):
             row = modtable.get_row_at(current_row)
-            if row[4] == "Out of date":
+            if row[5] == "Out of date":
                 outdatedcounter += 1
         if outdatedcounter == 0:
             outdatedcounter = "All mods up to date."
