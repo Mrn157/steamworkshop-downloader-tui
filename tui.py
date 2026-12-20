@@ -145,11 +145,16 @@ class WorkshopTUI(App):
         ("i", "select_list", "Install List"),
         ("e", "export_list", "Export List"),
         ("c", "select_directory", "Select game directory"),
+        ("o", "open_mods_directory_fm", "Open game directory"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False),
         Binding("h", "move_left", "Move up in the mod list", show=False),
         Binding("l", "move_right", "Move up in the mod list", show=False)
     ]
+
+    def action_open_mods_directory_fm(self):
+        self.notify(f"Opening: {mods_dir}", severity="warning")
+        subprocess.Popen(["xdg-open", str(mods_dir)], stdout=subprocess.PIPE, stderr=subprocess.PIPE) # Poen is like @work(thread=True)
 
     @work(thread=True)
     def action_all_outdated_updater(self):
