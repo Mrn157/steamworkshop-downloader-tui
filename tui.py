@@ -32,7 +32,7 @@ class DirectoryDialog(ModalScreen):
         yield Vertical(
             Static("Enter the game directory (NOT the mod directory and the directory must have a directory called 'mods'):"),
             Horizontal(
-                Input(placeholder="E.g ~/Zomboid/mods or /home/mrn1/Zomboid/mods", id="input_dir"),
+                Input(placeholder="~/Zomboid", id="input_dir"),
                 Button("Cancel", id="dir_cancel_button"),
                 Button("Save", id="dir_save_button"),
                 Button("Use Default", id="dir_default_button"),
@@ -66,7 +66,7 @@ class InstallFromListDialog(ModalScreen):
             Static("This lets you download mods from a list, useful for bulk downloading and sending to people."),
             Static("Enter file location:"),
             Horizontal(
-                Input(placeholder="E.g ~/Downloads/servermods.txt", id="input_file_list"),
+                Input(placeholder="~/Downloads/mods.txt", id="input_file_list"),
                 Button("Cancel", id="dir_cancel_button"),
                 Button("Download", id="dir_download_button"),
                 id="dialog"
