@@ -322,7 +322,7 @@ class WorkshopTUI(App):
         table = self.query_one(DataTable)
         if table.row_count >= 1:
             row = table.get_row_at(table.cursor_row) # gets the row of the current row that the cursor is on
-            mod_name = row[1] # 0 is the first cell of a row so its the mod folder name
+            mod_name = row[2] # 0 is the first cell of a row so its the mod folder name
             self.notify(f"Deleting the mod: {mod_name}")
             selected_mod = Path(mods_dir).expanduser() / mod_name
             if (selected_mod).exists():
