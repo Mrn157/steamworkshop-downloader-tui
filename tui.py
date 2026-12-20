@@ -203,11 +203,20 @@ class WorkshopTUI(App):
         self.notify("Finished dowloading all mods in the list!", severity="warning")
 
     @work(thread=True)
-    def export_list(self, export_list):
-        modtable = self.query_one(DataTable)
+    def action_export_list(self):
+        total_mods = 0
         export_lines = []
+        WmodID = "-"
         for folder in mods_dir.iterdir():
-            None
+            for workshop_id in folder.rglob("workshop_id"):
+                if workshop_id.is_file():
+                    WmodID = workshop_id.read_text()
+                    export_lines.append(f"https://steamcommunity.com/workshop/filedetails/?id={WmodID}")
+                    total_mods += 1
+        output = "\n".join(export_lines) # \n to indiciate new line, to seperate, .join makes the whole list (export_lines) into a single string
+        list_path = (mods_dir / "mods.txt")
+        (mods_dir / "mods.txt").write_text(output)
+        self.notify(f"{total_mods} exported! File exported to: {list_path}", timeout=3)
 
 
 
