@@ -5,8 +5,10 @@ import shutil
 import json
 import urllib.request
 import urllib.parse
+from rich.text import Text
 from pathlib import Path
 from textual import work
+from textual.coordinate import Coordinate
 from textual.screen import ModalScreen
 from textual.binding import Binding
 from textual.app import App
@@ -145,8 +147,9 @@ def get_time_of_mod(workshopID): # workshopID is a placeholder variable which th
 class WorkshopTUI(App):
     TITLE = "Steam Workshop Downloader TUI by Mrn1"
 
-    refreshing = False
-    number_must_match = 0
+    refreshing = False # Remember so I can stop refreshing if refreshing = True
+    number_must_match = 0 # Remember for duplication bugs
+    selected_mods = set() # Remember for selecting mods
 
     BINDINGS = [
         # Mockup UI
@@ -161,11 +164,26 @@ class WorkshopTUI(App):
         ("e", "export_list", "Export List"),
         ("c", "select_directory", "Select game directory"),
         ("o", "open_mods_directory_fm", "Open game directory"),
+        ("space", "select_mod", "Select"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False),
         Binding("h", "move_left", "Move up in the mod list", show=False),
         Binding("l", "move_right", "Move up in the mod list", show=False)
     ]
+
+    def action_select_mod(self):
+        modtable = self.query_one(DataTable)
+        # Avoid issue if theres no mods
+        if modtable.row_count == 0:
+            return
+        row_cursor_highlighted = modtable.get_row_at(modtable.cursor_row)
+        modfolder = row_cursor_highlighted[2]
+        if modfolder in self.selected_mods: # if the current cursor row isnt in the selected_mods list, then run this
+            self.selected_mods.remove(modfolder)
+            modtable.update_cell_at(Coordinate(modtable.cursor_row, 0), " ") # Change the index 0's column to [x]
+        else: # but if it is, then run this
+            self.selected_mods.add(modfolder)
+            modtable.update_cell_at(Coordinate(modtable.cursor_row, 0), "⚫") # Change the index 0's column to [x]
 
     def action_open_mods_directory_fm(self):
         if user_os == "Linux":
@@ -458,7 +476,7 @@ class WorkshopTUI(App):
             return
         self.refreshing = True
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
-        modtable.add_columns("Mod Name", "Directory", "ID", "Version", "Status", "File Size") # Remember to add Status for up-to-date/ out of date in the future!
+        modtable.add_columns("", "Mod Name", "Directory", "ID", "Version", "Status", "File Size") # Remember to add Status for up-to-date/ out of date in the future!
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
         self.refresh_table()
 
@@ -554,7 +572,7 @@ class WorkshopTUI(App):
             if current_number != self.number_must_match:
                 return
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row(mod_name_from_api, folder.name, WmodID, modversion, uptodate_or_outdated, f"{totalmod_mb:.2f}MB")
+                modtable.add_row("  ", mod_name_from_api, folder.name, WmodID, modversion, uptodate_or_outdated, f"{totalmod_mb:.2f}MB")
 
         modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
         outdatedcounter = 0
