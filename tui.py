@@ -199,14 +199,14 @@ class WorkshopTUI(App):
         ("e", "export_list", "Export List"),
         ("c", "select_directory", "Select game directory"),
         ("o", "open_mods_directory_fm", "Open game directory"),
-        ("space", "select_mod", "Select"),
+        ("space", "select_mods", "Select"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False),
         Binding("h", "move_left", "Move up in the mod list", show=False),
         Binding("l", "move_right", "Move up in the mod list", show=False)
     ]
 
-    def action_select_mod(self):
+    def action_select_mods(self):
         modtable = self.query_one(DataTable)
         # Avoid issue if theres no mods
         if modtable.row_count == 0:
@@ -313,6 +313,12 @@ class WorkshopTUI(App):
 
     @work(thread=True)
     def action_uninstall(self):
+        if self.selected_mods: # future me, this is different from selected_mod
+            for mod in self.selected_mods: # mod will keep changing to each one of the items in the list
+                mod = Path(mods_dir / mod)
+                shutil.rmtree(mod)
+                self.refresh_table()
+            return
         table = self.query_one(DataTable)
         if table.row_count >= 1:
             row = table.get_row_at(table.cursor_row) # gets the row of the current row that the cursor is on
