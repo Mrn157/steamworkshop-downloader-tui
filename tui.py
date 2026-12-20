@@ -1,4 +1,6 @@
 import os
+import tarfile
+import zipfile
 import platform
 import subprocess
 import shutil
@@ -51,10 +53,15 @@ else:
 
 
 if user_os == "Linux":
-    url = "https://client-update.steamstatic.com/installer/steamcmd_linux.tar.gz"
-    steamcmd_download_temp_dir = Path("~/.cache").expanduser()
-    save_path = steamcmd_download_temp_dir / "steamcmd.zip"
-    urllib.request.urlretrieve(url, save_path)
+    if not (config_dir / "steamcmd").is_dir():
+        steamcmd_download_temp_dir = Path("~/.cache/steamworkshop-downloader-tui").expanduser()
+        steamcmd_download_temp_dir.mkdir(exist_ok=True)
+        url = "https://client-update.steamstatic.com/installer/steamcmd_linux.tar.gz"
+        save_path = steamcmd_download_temp_dir / "steamcmd_linux.tar.gz"
+        urllib.request.urlretrieve(url, save_path)
+        with tarfile.open(save_path, "r:gz") as tar: # use with to evoke as which is like aliasing or assinging something to a variable
+            tar.extractall(path=config_dir / "steamcmd")
+        shutil.rmtree(steamcmd_download_temp_dir)
 elif user_os == "Windows":
     url = "https://client-update.steamstatic.com/installer/steamcmd.zip"
     steamcmd_download_temp_dir = Path("~/AppData/Local/Temp").expanduser()
