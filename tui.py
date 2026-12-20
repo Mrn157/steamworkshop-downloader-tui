@@ -318,6 +318,7 @@ class WorkshopTUI(App):
                 mod = Path(mods_dir / mod)
                 shutil.rmtree(mod)
                 self.refresh_table()
+            self.selected_mods.clear()
             return
         table = self.query_one(DataTable)
         if table.row_count >= 1:
