@@ -1,3 +1,5 @@
+import os
+import platform
 import subprocess
 import shutil
 import json
@@ -10,6 +12,8 @@ from textual.binding import Binding
 from textual.app import App
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Footer, Header, Static, Input, DataTable
+
+user_os = platform.system()
 
 # This is a temporary folder, where steamcmd downloads things to.
 staging_directory = Path("~/.cache").expanduser() / ".steamcmdtmp"
@@ -153,8 +157,14 @@ class WorkshopTUI(App):
     ]
 
     def action_open_mods_directory_fm(self):
-        self.notify(f"Opening: {mods_dir}", severity="warning")
-        subprocess.Popen(["xdg-open", str(mods_dir)], stdout=subprocess.PIPE, stderr=subprocess.PIPE) # Poen is like @work(thread=True)
+        if user_os == "Linux":
+            self.notify(f"Opening: {mods_dir}", severity="warning")
+            subprocess.Popen(["xdg-open", str(mods_dir)], stdout=subprocess.PIPE, stderr=subprocess.PIPE) # Poen is like @work(thread=True)
+        elif user_os == "Windows":
+            os.startfile(str(mods_dir))
+        else:
+            self.notify("Sorry. Your Operating System is unsupported.")
+            os.startfile(str(mods_dir))
 
     @work(thread=True)
     def action_all_outdated_updater(self):
