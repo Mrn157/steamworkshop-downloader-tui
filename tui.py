@@ -368,13 +368,16 @@ class WorkshopTUI(App):
         table = self.query_one(DataTable)
         if self.selected_mods:
             selected_mods_to_dir = list(self.selected_mods)
+            self.call_from_thread(self.start_batch_progressbar, len(selected_mods_to_dir))
             # This for loop loops, updating the each worksohp items in the list, until the list runs out
             for mod_name in selected_mods_to_dir: # Remember that each item in the list becomes mod_name E.g CommonSense
                 mod_path = mods_dir / mod_name
                 for mod in (mod_path).rglob("workshop_id"): # Remember that variable mod will point to workshop_id file
                     wmodID = mod.read_text()
-                    self.install_workshop_item(wmodID, update=True)
+                    self.install_workshop_item(wmodID, update=True, batch=True)
+                    self.call_from_thread(self.advance_progressbar)
             self.selected_mods.clear()
+            self.call_from_thread(self.stop_progressbar)
             return
         if table.row_count >= 1:
             row = table.get_row_at(table.cursor_row)
