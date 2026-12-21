@@ -18,7 +18,7 @@ from textual.screen import ModalScreen
 from textual.binding import Binding
 from textual.app import App
 from textual.containers import Horizontal, Vertical
-from textual.widgets import Button, Footer, Header, Static, Input, DataTable
+from textual.widgets import Button, Footer, Header, Static, Input, DataTable, ProgressBar
 
 user_os = platform.system()
 
@@ -474,6 +474,8 @@ class WorkshopTUI(App):
         yield Static(f"Downloading mods in: {mods_dir}", id="display_current_dir_header")
         yield DataTable(id="ModTableWidget")
 
+        yield ProgressBar(total=100, show_eta=False, id="progress_bar")
+
         yield Static("Enter a workshop item ID or link:")
 
 
@@ -656,7 +658,7 @@ class WorkshopTUI(App):
 
 if "--cli" in sys.argv: # if file is run with --cli
     cli.run_cli() # run the function from imported local cli.py
-elif "--help" or "-h":
+elif "--help" or "-h" in sys.argv:
     print("Steam Workshop Downloader TUI is a tool made by Mrn1 for managing Steam Workshop mods.")
     print("")
     rprint("[bold]Options:[/bold]")
