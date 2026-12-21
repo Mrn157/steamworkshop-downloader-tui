@@ -1,3 +1,5 @@
+import sys
+import cli # local cli.py
 import os
 import tarfile
 import zipfile
@@ -651,5 +653,8 @@ class WorkshopTUI(App):
         if current_number == self.number_must_match: # Only the new refresher will set the variable to False
             self.refreshing = False
 
-if __name__ == "__main__":
-    WorkshopTUI().run()
+if "--cli" in sys.argv: # if file is run with --cli
+    cli.run_cli() # run the function from imported local cli.py
+else:
+    if __name__ == "__main__":
+        WorkshopTUI().run()
