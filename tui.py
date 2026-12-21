@@ -382,6 +382,11 @@ class WorkshopTUI(App):
 
     CSS = """
 
+    #progress_bar {
+        display: none; # Hide progressbar
+        height: auto;
+    }
+
     /* # = An id */
 
     #column_headers {
@@ -489,6 +494,15 @@ class WorkshopTUI(App):
             # yield Static("Project Zomboid | ID: 108600",classes="gameinfo") Remember to make this work in the future
             yield Static("Loading...",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
+    def start_progressbar(self):
+        bar = self.query_one("#progress_bar")
+        bar.update(total=None) # this makes it a looping progress bar than a 0-100%
+        bar.display = True # activate progress bar
+
+    def stop_progressbar(self):
+        bar = self.query_one("#progress_bar")
+        bar.display = False
+
     def install_workshop_item(self, workshopID, update=False):
         if staging_directory.exists():
             shutil.rmtree(staging_directory) # Remember that this fixed corrupted/malfunctioning staging directory
@@ -498,7 +512,7 @@ class WorkshopTUI(App):
             self.notify(f"Attempting to update item with Workshop ID: {workshopID}.")
         else:
             self.notify(f"Attempting to download item with Workshop ID: {workshopID}")
-
+        self.call_from_thread(self.start_progressbar) # Remember that I used call_from_thread because of crash
         subprocess.run([steamcmd, "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"], capture_output=True)
         root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(workshopID)
         if appID == 108600: # Project Zomboid
@@ -517,6 +531,7 @@ class WorkshopTUI(App):
                     (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
                     (mod_destination / "time_updated").write_text(time_updated)
                     self.refresh_table()
+                    self.call_from_thread(self.stop_progressbar)
                     if update:
                         self.notify("Updated sucessfully!")
                     else:
@@ -531,7 +546,7 @@ class WorkshopTUI(App):
             shutil.move(root_downloaded_mod / str(workshopID), mod_destination)
             (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
             (mod_destination / "time_updated").write_text(time_updated)
-            self.refresh_table()
+            self.call_from_thread(stop_progressbar)
             if update:
                 self.notify("Updated sucessfully!")
             else:
