@@ -6,7 +6,7 @@ Note: This branch was created so I can keep working on my project while waiting 
 
 The image below shows the progress of the TUI when this was commited.
 
-![UI Sketch](https://i.ibb.co/xq79HQXC/image.png)
+![UI Sketch](https://i.ibb.co/PKXsJjt/image.png)
 
 ## Keybinds
 
