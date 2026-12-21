@@ -48,7 +48,7 @@ else:
 
 
 # ###################
-# DOWNLOAD STEAMCMD #
+# SETUP  STEAMCMD #
 # #################
 
 
@@ -68,11 +68,22 @@ elif user_os == "Windows":
         steamcmd_download_temp_dir.mkdir(exist_ok=True)
         url = "https://client-update.steamstatic.com/installer/steamcmd.zip"
         save_path = steamcmd_download_temp_dir / "steamcmd.zip"
-        urrlib.request.urlretrieve(url, save_path)
-        # ADD EXTRATER here
+        urllib.request.urlretrieve(url, save_path)
+        with zipfile.ZipFile(save_path, "r") as zip_ref:
+            zip_ref.extractall(path=config_dir / "steamcmd")
         shutil.rmtree(steamcmd_download_temp_dir)
 else:
     self.notify("Sorry. Your Operating System is not supported for automatic SteamCMD downloading.")
+
+if user_os == "Linux":
+    steamcmd = (config_dir / "steamcmd" / "linux32" / "steamcmd")
+if user_os == "Windows":
+    steamcmd = (config_dir / "steamcmd" / "steamcmd.exe")
+
+# Fix for NixOS and forks (like Finix) users
+steamcmd_installed = shutil.which("steamcmd")
+if steamcmd_installed:
+    steamcmd = Path(steamcmd_installed)
 
 ###3#######
 # WIDGETS #
@@ -482,7 +493,7 @@ class WorkshopTUI(App):
         else:
             self.notify(f"Attempting to download item with Workshop ID: {workshopID}")
 
-        subprocess.run(["steamcmd", "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"], capture_output=True)
+        subprocess.run([steamcmd, "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"], capture_output=True)
         root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(workshopID)
         if appID == 108600: # Project Zomboid
             mod_directory = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(workshopID) / "mods"
