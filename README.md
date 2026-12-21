@@ -8,6 +8,27 @@ The image below shows the progress of the TUI when this was commited.
 
 ![UI Sketch](https://i.ibb.co/xq79HQXC/image.png)
 
+## Keybinds
+
+| Shorcut | Action |
+| :--- | :--- |
+| <kbd>Shift</kbd> or <kbd>P<> | Opens the current mod directory in the file manager. |
+| <kbd>Ctrl</kbd> + <kbd>Q</kbd> | Exits the TUI |
+| <kbd>Shift</kbd> + <kbd>U</kbd> | Updates all outdated programs |
+| <kbd>x</kbd> | Uninstalls selected mod/s |
+| <kbd>r</kbd> | Refresh mod list |
+| <kbd>Shift</kbd> + <kbd>U</kbd> | Updates all outdated mods |
+| <kbd>i</kbd> | Installs all the mods in a file list |
+| <kbd>e</kbd> | Exports all the mods in the directory into a file list |
+| <kbd>c</kbd> | Opens a menu where you can select a directory |
+| <kbd>o</kbd> | Opens the current mod directory in the file manager. |
+| <kbd>space</kbd> | Selects a mod, for uninstaller/updating selected mods |
+| <kbd>space</kbd> | Opens the current mod directory in the file manager. |
+| <kbd>h</kbd> or <kbd>left_arrow</kbd> | Move left in mod list|
+| <kbd>l</kbd> or <kbd>right_arrow</kbd> | Move right  in mod list|
+| <kbd>k</kbd> or <kbd>up_arrow</kbd> | Move up in mod list |
+| <kbd>j</kbd> or <kbd>down_arrow</kbd> | Move down in mod lsit|
+
 ### Disclaimer
 Linux is the only supported operating system for now. Before installing, you must have the `steamcmd` package installed in your linux distribution. Please check your distribution's way of how to install the package if you don't know how to.
 
