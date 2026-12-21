@@ -525,6 +525,7 @@ class WorkshopTUI(App):
                 shutil.rmtree(mod_destination)
             shutil.move(root_downloaded_mod / str(workshopID), mod_destination)
             (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
+            (mod_destination / "time_updated").write_text(time_updated)
             self.refresh_table()
             if update:
                 self.notify("Updated sucessfully!")
