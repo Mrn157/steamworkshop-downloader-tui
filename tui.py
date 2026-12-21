@@ -289,13 +289,17 @@ class WorkshopTUI(App):
     def download_list(self, download_list):
         data_in_list = download_list.read_text(errors="ignore") # to avoid crash from unrecognised symbols
         self.notify("Downloading all mods from the list, this may take a while.", severity="warning")
+        self.call_from_thread(self.start_batch_progressbar, len(data_in_list.splitlines()))
         for line in data_in_list.splitlines():
             if line.startswith("https://steamcommunity.com/sharedfiles/filedetails/?id="):
                 individual_mod = line.split("=", 1)[1]
                 self.install_workshop_item(individual_mod)
+                self.call_from_thread(self.advance_progressbar)
             if line.startswith("https://steamcommunity.com/workshop/filedetails/?id="):
                 individual_mod = line.split("=", 1)[1]
-                self.install_workshop_item(individual_mod)
+                self.install_workshop_item(individual_mod, batch=True)
+                self.call_from_thread(self.advance_progressbar)
+        self.call_from_thread(self.stop_progressbar)
         # Make it a warning to differentiate from other notifications
         self.notify("Finished dowloading all mods in the list!", severity="warning")
 
