@@ -217,8 +217,8 @@ class WorkshopTUI(App):
         ("space", "select_mods", "Select"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False),
-        Binding("h", "move_left", "Move up in the mod list", show=False),
-        Binding("l", "move_right", "Move up in the mod list", show=False)
+        Binding("h", "move_left", "Move left in the mod list", show=False),
+        Binding("l", "move_right", "Move right in the mod list", show=False)
     ]
 
     def action_select_mods(self):
