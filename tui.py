@@ -257,10 +257,13 @@ class WorkshopTUI(App):
         if not outdated_ids:
             self.notify("All mods are already up to date.", severity="error")
         else:
+            self.call_from_thread(self.start_batch_progressbar, len(outdated_ids)) # 2nd remember that it replaces total_items
             # outdated_workshop_id will hold a value and loop through each value in the list
             for outdated_workshop_id in outdated_ids:
-                self.install_workshop_item(outdated_workshop_id, update=True)
+                self.install_workshop_item(outdated_workshop_id, update=True, batch=True)
+                self.call_from_thread(self.advance_progressbar)
             self.notify("All outdated mods sucessfully updated!", severity="warning")
+        self.call_from_thread(self.stop_progressbar)
 
     def action_select_directory(self):
         def manage_directory(new_dir):
@@ -483,7 +486,7 @@ class WorkshopTUI(App):
         yield Static(f"Downloading mods in: {mods_dir}", id="display_current_dir_header")
         yield DataTable(id="ModTableWidget")
 
-        yield ProgressBar(total=100, show_eta=False, show_percentage=False, id="progress_bar")
+        yield ProgressBar(total=100, show_eta=False, id="progress_bar")
 
         yield Static("Enter a workshop item ID or link:")
 
@@ -507,12 +510,12 @@ class WorkshopTUI(App):
         bar = self.query_one("#progress_bar")
         bar.display = False
 
-    def start_batch_progress(self, total_items):
+    def start_batch_progressbar(self, total_items):
         bar = self.query_one("#progress_bar")
         bar.update(total=total_items, progress=0) # makes the total be the total_items in a batch
         bar.display = True
 
-    def advance_progress(self):
+    def advance_progressbar(self):
         self.query_one("#progress_bar").advance(1) # Advances by one like +=
 
     def install_workshop_item(self, workshopID, update=False, batch=False): # update= for canceling installation and batch= for enabling batch progress bar functions
@@ -524,7 +527,8 @@ class WorkshopTUI(App):
             self.notify(f"Attempting to update item with Workshop ID: {workshopID}.")
         else:
             self.notify(f"Attempting to download item with Workshop ID: {workshopID}")
-        self.call_from_thread(self.start_progressbar) # Remember that I used call_from_thread because of crash
+        if not batch:
+            self.call_from_thread(self.start_progressbar) # Remember that I used call_from_thread because of crash
         subprocess.run([steamcmd, "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"], capture_output=True)
         root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(workshopID)
         if appID == 108600: # Project Zomboid
@@ -543,7 +547,8 @@ class WorkshopTUI(App):
                     (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
                     (mod_destination / "time_updated").write_text(time_updated)
                     self.refresh_table()
-                    self.call_from_thread(self.stop_progressbar)
+                    if not batch:
+                        self.call_from_thread(self.stop_progressbar)
                     if update:
                         self.notify(f"Workshop ID: {workshopID} updated sucessfully!")
                     else:
@@ -558,7 +563,8 @@ class WorkshopTUI(App):
             shutil.move(root_downloaded_mod / str(workshopID), mod_destination)
             (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
             (mod_destination / "time_updated").write_text(time_updated)
-            self.call_from_thread(stop_progressbar)
+            if not batch:
+                self.call_from_thread(stop_progressbar)
             if update:
                 self.notify("Updated sucessfully!")
             else:
