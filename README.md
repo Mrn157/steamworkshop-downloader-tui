@@ -23,7 +23,6 @@ The image below shows the progress of the TUI when this was commited.
 | <kbd>c</kbd> | Opens a menu where you can select a directory |
 | <kbd>o</kbd> | Opens the current mod directory in the file manager. |
 | <kbd>space</kbd> | Selects a mod, for uninstaller/updating selected mods |
-| <kbd>space</kbd> | Opens the current mod directory in the file manager. |
 | <kbd>h</kbd> or <kbd>left_arrow</kbd> | Move left in mod list|
 | <kbd>l</kbd> or <kbd>right_arrow</kbd> | Move right  in mod list|
 | <kbd>k</kbd> or <kbd>up_arrow</kbd> | Move up in mod list |
