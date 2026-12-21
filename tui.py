@@ -19,6 +19,7 @@ from textual.binding import Binding
 from textual.app import App
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Footer, Header, Static, Input, DataTable, ProgressBar
+from textual.widgets._progress_bar import PercentageStatus
 
 user_os = platform.system()
 
@@ -507,6 +508,7 @@ class WorkshopTUI(App):
 
     def start_progressbar(self):
         bar = self.query_one("#progress_bar")
+        self.query_one(PercentageStatus).display = False
         bar.update(total=None) # this makes it a looping progress bar than a 0-100%
         bar.display = True # activate progress bar
 
@@ -516,6 +518,7 @@ class WorkshopTUI(App):
 
     def start_batch_progressbar(self, total_items):
         bar = self.query_one("#progress_bar")
+        self.query_one(PercentageStatus).display = True
         bar.update(total=total_items, progress=0) # makes the total be the total_items in a batch
         bar.display = True
 
