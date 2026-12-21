@@ -556,7 +556,7 @@ class WorkshopTUI(App):
                     if update:
                         self.notify(f"Workshop ID: {workshopID} updated sucessfully!")
                     else:
-                        self.notify("Workshop ID: {workshopID} installed sucessfully!")
+                        self.notify(f"Workshop ID: {workshopID} installed sucessfully!")
         else:
             root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID)
             game_directory = Path(game_dir).expanduser()
