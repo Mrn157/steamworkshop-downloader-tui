@@ -558,8 +558,6 @@ class WorkshopTUI(App):
             else:
                 None
 
-            time_updated = get_time_of_mod(workshopID)
-
             if not workshopID:
                 self.notify("ERROR: Not a valid link or workshop ID.", severity="error")
             elif not workshopID.startswith("https://steamcommunity.com/sharedfiles/filedetails/?id=") and not workshopID.isdigit():
