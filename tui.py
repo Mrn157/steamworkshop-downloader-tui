@@ -387,6 +387,10 @@ class WorkshopTUI(App):
         height: auto;
     }
 
+    Bar {
+        width: 1fr; # Remember to make the bar take the whole column
+    }
+
     /* # = An id */
 
     #column_headers {
