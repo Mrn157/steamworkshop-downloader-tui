@@ -479,7 +479,7 @@ class WorkshopTUI(App):
         yield Static(f"Downloading mods in: {mods_dir}", id="display_current_dir_header")
         yield DataTable(id="ModTableWidget")
 
-        yield ProgressBar(total=100, show_eta=False, id="progress_bar")
+        yield ProgressBar(total=100, show_eta=False, show_percentage=False, id="progress_bar")
 
         yield Static("Enter a workshop item ID or link:")
 
