@@ -73,14 +73,15 @@ elif user_os == "Windows":
             zip_ref.extractall(path=config_dir / "steamcmd")
         shutil.rmtree(steamcmd_download_temp_dir)
 else:
-    self.notify("Sorry. Your Operating System is not supported for automatic SteamCMD downloading.")
+    print("Sorry. Your Operating System is not supported for automatic SteamCMD downloading.")
+    print("Try installing SteamCMD on your OS's PATH equivalent.")
 
 if user_os == "Linux":
     steamcmd = (config_dir / "steamcmd" / "linux32" / "steamcmd")
 if user_os == "Windows":
     steamcmd = (config_dir / "steamcmd" / "steamcmd.exe")
 
-# Fix for NixOS and forks (like Finix) users
+# Fix for NixOS and forks (like Finix) users and potentially for non supported OS
 steamcmd_installed = shutil.which("steamcmd")
 if steamcmd_installed:
     steamcmd = Path(steamcmd_installed)
