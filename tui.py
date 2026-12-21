@@ -9,6 +9,7 @@ import shutil
 import json
 import urllib.request
 import urllib.parse
+from rich import print as rprint
 from rich.text import Text
 from pathlib import Path
 from textual import work
@@ -655,6 +656,11 @@ class WorkshopTUI(App):
 
 if "--cli" in sys.argv: # if file is run with --cli
     cli.run_cli() # run the function from imported local cli.py
+elif "--help" or "-h":
+    print("Steam Workshop Downloader TUI is a tool made by Mrn1 for managing Steam Workshop mods.")
+    print("")
+    rprint("[bold]Options:[/bold]")
+    print("  --cli      Run program in legacy cli mode")
 else:
     if __name__ == "__main__":
         WorkshopTUI().run()
