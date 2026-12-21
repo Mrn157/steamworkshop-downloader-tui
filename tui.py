@@ -658,7 +658,7 @@ class WorkshopTUI(App):
 
 if "--cli" in sys.argv: # if file is run with --cli
     cli.run_cli() # run the function from imported local cli.py
-elif "--help" or "-h" in sys.argv:
+elif "--help" in sys.argv or "-h" in sys.argv:
     print("Steam Workshop Downloader TUI is a tool made by Mrn1 for managing Steam Workshop mods.")
     print("")
     rprint("[bold]Options:[/bold]")
