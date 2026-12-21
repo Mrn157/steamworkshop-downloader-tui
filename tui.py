@@ -507,7 +507,15 @@ class WorkshopTUI(App):
         bar = self.query_one("#progress_bar")
         bar.display = False
 
-    def install_workshop_item(self, workshopID, update=False):
+    def start_batch_progress(self, total_items):
+        bar = self.query_one("#progress_bar")
+        bar.update(total=total_items, progress=0) # makes the total be the total_items in a batch
+        bar.display = True
+
+    def advance_progress(self):
+        self.query_one("#progress_bar").advance(1) # Advances by one like +=
+
+    def install_workshop_item(self, workshopID, update=False, batch=False): # update= for canceling installation and batch= for enabling batch progress bar functions
         if staging_directory.exists():
             shutil.rmtree(staging_directory) # Remember that this fixed corrupted/malfunctioning staging directory
         time_updated = str(get_time_of_mod(workshopID))
