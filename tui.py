@@ -545,9 +545,9 @@ class WorkshopTUI(App):
                     self.refresh_table()
                     self.call_from_thread(self.stop_progressbar)
                     if update:
-                        self.notify("Updated sucessfully!")
+                        self.notify(f"Workshop ID: {workshopID} updated sucessfully!")
                     else:
-                        self.notify("Installed sucessfully!")
+                        self.notify("Workshop ID: {workshopID} installed sucessfully!")
         else:
             root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID)
             game_directory = Path(game_dir).expanduser()
