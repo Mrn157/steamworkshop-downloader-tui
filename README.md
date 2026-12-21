@@ -12,7 +12,7 @@ The image below shows the progress of the TUI when this was commited.
 
 | Shorcut | Action |
 | :--- | :--- |
-| <kbd>Shift</kbd> or <kbd>P<> | Opens the current mod directory in the file manager. |
+| <kbd>Shift</kbd> or <kbd>P</kbd> | Opens the current mod directory in the file manager. |
 | <kbd>Ctrl</kbd> + <kbd>Q</kbd> | Exits the TUI |
 | <kbd>Shift</kbd> + <kbd>U</kbd> | Updates all outdated programs |
 | <kbd>x</kbd> | Uninstalls selected mod/s |
