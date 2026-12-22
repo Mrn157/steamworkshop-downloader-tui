@@ -534,10 +534,12 @@ class WorkshopTUI(App):
             shutil.rmtree(staging_directory) # Remember that this fixed corrupted/malfunctioning staging directory
         time_updated = str(get_time_of_mod(workshopID))
         appID = get_app_id(workshopID) # rememebr that this passes the variable stored inside workshopID to the function which then that function will use and run with the variable
+        modtable = self.query_one(DataTable)
+        row = modtable.get_row_at(modtable.cursor_row)
         if update:
-            self.notify(f"Attempting to update item with Workshop ID: {workshopID}.")
+            self.notify(f"Attempting to update item {row[2]}.")
         else:
-            self.notify(f"Attempting to download item with Workshop ID: {workshopID}")
+            self.notify(f"Attempting to download item {row[2]}.")
         if not batch:
             self.call_from_thread(self.start_progressbar) # Remember that I used call_from_thread because of crash
         subprocess.run([steamcmd, "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"], capture_output=True)
@@ -561,9 +563,9 @@ class WorkshopTUI(App):
                     if not batch:
                         self.call_from_thread(self.stop_progressbar)
                     if update:
-                        self.notify(f"Workshop ID: {workshopID} updated sucessfully!")
+                        self.notify(f"{row[2]} updated sucessfully!")
                     else:
-                        self.notify(f"Workshop ID: {workshopID} installed sucessfully!")
+                        self.notify(f"{row[2]} installed sucessfully!")
         else:
             root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID)
             game_directory = Path(game_dir).expanduser()
