@@ -2,7 +2,7 @@ Note: This branch was created so I can keep working on my project while waiting 
 
 # SteamWorkshop-Downloader-tui
 
-[Keybinds](#Keybinds) • [Disclaimer](#Disclaimer) • [How to Run](#How to Run) • [Description](#Description) • [Why?](#Why?) • [Questions](#Questions) • [AI Disclosure](#AI Disclosure)
+[Keybinds](#Keybinds) • [Disclaimer](#Disclaimer) • [How to Run](#How-to-Run) • [Compilation Instructions](Compilation-Instructions) • [Description](#Description) • [Why?](#Why?) • [Questions](#Questions) • [AI Disclosure](#AI-Disclosure)
 
 ## Screenshot
 
@@ -42,6 +42,47 @@ Then run the file with
 ``` sh
 ./steamworkshop-downloader-tui
 ```
+
+## Compilation Instructions
+
+### Prerequisites
+
+Python
+
+#### Linux and MacOS:
+
+``` sh
+python3 -m venv .venv && source .venv/bin/activate
+```
+``` sh
+pip install -r requirements.txt
+```
+# If you want to run the program without compiling
+
+``` sh 
+python tui.py
+```
+
+``` sh
+pip install pyinstaller && pyinstaller --onefile --name steamworkshop-downloader-tui tui.py
+```
+
+Find the executable in `dist\steamworkshop-downloader-tui.exe`.
+
+#### Windows
+
+``` powershell
+python -m venv .venv
+```
+``` powershell
+.venv\Scripts\activate
+```
+
+``` powershell
+pip installer pyinstaller && pyinstaller --onefile --name steamworkshop-downloader-tui tui.py
+```
+
+Find the executable in `dist\steamworkshop-downloader-tui.exe`.
 
 ## Description
 
