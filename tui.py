@@ -617,7 +617,7 @@ class WorkshopTUI(App):
             return
         self.refreshing = True
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
-        modtable.add_columns("", "Mod Name", "Directory", "ID", "Version", "Status", "File Size") # Remember to add Status for up-to-date/ out of date in the future!
+        modtable.add_columns("", Text("Mod Name", style="green"), Text("Directory", style="pink"), Text("ID", style="purple"), Text("Version", style="blue"), Text("Status", style="yellow"), Text("File Size", style="orange")) # Remember to add Status for up-to-date/ out of date in the future!
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
         self.refresh_table()
 
@@ -723,7 +723,7 @@ class WorkshopTUI(App):
             outdatedcounter = "All mods up to date."
             self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter}") #.update changes the previous content with the parameter
         else:
-            self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter} mods are out of date.") #.update changes the previous content with the parameter
+            self.query_one("#mod_counter").update(f"{modcounter} mods installed. [red]{outdatedcounter}[/red] mods are out of date.") #.update changes the previous content with the parameter
 
         if current_number == self.number_must_match: # Only the new refresher will set the variable to False
             self.refreshing = False
