@@ -685,9 +685,9 @@ class WorkshopTUI(App):
             if local_mod_update_time == "-":
                 uptodate_or_outdated = "-"
             elif local_mod_update_time == remote_mod_update_time:
-                uptodate_or_outdated = "Up to date"
+                uptodate_or_outdated = Text("Up to date", style="green")
             else:
-                uptodate_or_outdated = "Out of date"
+                uptodate_or_outdated = Text("Out of date", style="red")
 
             # For loop for calculating size
             for item in folder.rglob("*"):
