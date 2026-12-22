@@ -261,10 +261,10 @@ class WorkshopTUI(App):
             os.startfile(str(mods_dir))
 
     def action_open_selected_mod_directory_fm(self):
-        self.notify(f"Opening selected mod directory...")
         modtable = self.query_one(DataTable)
         selected_mod_directory = modtable.get_row_at(modtable.cursor_row)
         selected_mod = mods_dir / selected_mod_directory[2]
+        self.notify(f"Opening {selected_mod_directory[1]} directory...")
         if user_os == "Linux":
             subprocess.Popen(["xdg-open", str(selected_mod)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         elif user_os == "Windows":
