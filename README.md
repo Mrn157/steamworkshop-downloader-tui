@@ -2,11 +2,13 @@ Note: This branch was created so I can keep working on my project while waiting 
 
 # SteamWorkshop-Downloader-tui
 
+[Keybinds](#Keybinds) • [Disclaimer](#Disclaimer) • [How to Run](#How to Run) • [Description](#Description) • [Why?](#Why?) • [Questions](#Questions) • [AI Disclosure](#AI Disclosure)
+
 ## Screenshot
 
 The image below shows the progress of the TUI when this was commited.
 
-![UI Sketch](https://i.ibb.co/PKXsJjt/image.png)
+![UI Sketch](https://i.ibb.co/qLZ1Chtt/image.png)
 
 ## Keybinds
 
@@ -29,9 +31,6 @@ The image below shows the progress of the TUI when this was commited.
 | <kbd>k</kbd> or <kbd>up_arrow</kbd> | Move up in mod list |
 | <kbd>j</kbd> or <kbd>down_arrow</kbd> | Move down in mod lsit|
 
-### Disclaimer
-Linux is the only supported operating system for now. Before installing, you must have the `steamcmd` package installed in your linux distribution. Please check your distribution's way of how to install the package if you don't know how to.
-
 ## How to Run
 Download the executable from the "Releases" page. Make sure you don't download the source code (unless you wanna compile it yourself).
 
@@ -53,10 +52,10 @@ Please feel free to open any issues or contact me, if you find a bug.
 ### Why?
 
 I have an currently inactive Project Zomboid server. The Project Zomboid server runs on non-steam
-mode so automatically pulling workshop mods is not possbile.  I believe I would love to have a tool that I 
-can use that can do what I want it to do. I choose to not make it a Project Zomboid Workshop
+mode so automatically pulling workshop mods is not possible.  I believe I would love to have a tool that I 
+can use that can do what I want it to do. I chose to not make it a Project Zomboid Workshop
 Downloader only tool so it can be used not just by people who want a terminal tool Project Zomboid
-Workshop Downloade tool like mine for some reason, but for also to avoid a scenario where a person
+Workshop Downloade tool like mine, but for also to avoid a scenario where a person
 stumbles upon my tool but is disappointed when they find out its a Project Zomboid exclusive tool.
 
 Idea List :
@@ -70,13 +69,15 @@ Idea List :
        - [ ] Differentiate mods and usermaps
 - [x] Operating System Support
     - [x] Linux
-    - [ ] Windows
+    - [x] Windows
+    - [x] MacOS
+- [ ] If possible, a search or a browse workshop feature
 - [x] Update Feature
-- [] A feature where a file can be read by the program that automates downloading multiple mods
+- [x] A feature where a file can be read by the program that automates downloading multiple mods
   
 (Disclaimer: Things in the idea list can have things removed, added, or modified. This is not final.)
 
-### Help
+### Questions
 
 #### How do I use install from list?
 The TUI has a export and installer for mod lists. If u wanna create a list  manually, a file must be formatted like this:
@@ -95,12 +96,15 @@ You can see in 2nd line that the link is different, but it is supported.
 #### Why are my mod workshop ID's showing "-"?
 Likely because that mod has been installed outside of my steam workshop downloader. Reinstall the mod with my tool to make it appear.
 
-#### Same thing as the top but for Version
+#### Why is the version section in a mod showing "-"?
 It is likely because either the mod is not Project Zomboid mod or it is but doesn't list out the modv(V)ersion.
+
+#### What is CLI mode?
+What I first started on in my project, now it is launchable through --cli flag.
 
 ## AI Disclosure
 
 I have used AI for guided learning. To be clear, I have used it as a tutor, I have not copy pasted
 any AI code in my project. For example, I can ask it how to do something, but I cannot copy-paste
-their code to my project. I learn how their solution works. I have also used AI for help in fixing
+their code to my project. I try to learn or know how their solution works. I have also used AI for help in fixing
 bugs or unwanted actions.
