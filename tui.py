@@ -78,11 +78,11 @@ elif user_os == "Windows":
         shutil.rmtree(steamcmd_download_temp_dir)
 elif user_os == "Darwin":
     if not (config_dir / "steamcmd").is_dir():
-        steamcmd_downlaoder_temp_dir = Path("~/Library/Caches").expanduser()
+        steamcmd_downloader_temp_dir = Path("~/Library/Caches").expanduser()
         steamcmd_download_temp_dir.mkdir(exist_ok=True)
         url = "https://client-update.steamstatic.com/installer/steamcmd_osx.tar.gz"
         save_path = steamcmd_download_temp_dir / "steamcmd_osx.tar.gz"
-        urllib.request.urlretreive(url, save_path)
+        urllib.request.urlretrieve(url, save_path)
         with tarfile.open(save_path, "r:gz") as tar:
             tar.extractall(path=config_dir / "steamcmd")
         shutil.rmtree(steamcmd_download_temp_dir)
@@ -261,11 +261,11 @@ class WorkshopTUI(App):
             os.startfile(str(mods_dir))
 
     def action_open_selected_mod_directory_fm(self):
+        self.notify(f"Opening selected mod directory...")
+        modtable = self.query_one(DataTable)
+        selected_mod_directory = modtable.get_row_at(modtable.cursor_row)
+        selected_mod = mods_dir / selected_mod_directory[2]
         if user_os == "Linux":
-            self.notify(f"Opening selected mod directory...")
-            modtable = self.query_one(DataTable)
-            selected_mod_directory = modtable.get_row_at(modtable.cursor_row)
-            selected_mod = mods_dir / selected_mod_directory[2]
             subprocess.Popen(["xdg-open", str(selected_mod)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         elif user_os == "Windows":
             os.startfile(str(mods_dir / selected_mod_directory[2]))
