@@ -304,7 +304,7 @@ class WorkshopTUI(App):
                 self.selected_mods.clear()
                 self.refresh_table()
                 self.notify(f"Directory set to {game_dir}", timeout=0.9)
-                self.query_one("#display_current_dir_header").update(f"Downloading mods in: {mods_dir}")
+                self.query_one("#display_current_dir_header").update(f"Downloading mods in: [red]{mods_dir}[/red]")
         self.push_screen(DirectoryDialog(), manage_directory) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
 
     def action_select_list(self):
@@ -520,11 +520,11 @@ class WorkshopTUI(App):
         yield Header()
         yield Footer()
 
-        yield Static(f"Downloading mods in: {mods_dir}", id="display_current_dir_header")
         yield DataTable(id="ModTableWidget")
 
         yield ProgressBar(total=100, show_eta=False, id="progress_bar")
 
+        yield Static(f"Downloading mods in: [red]{mods_dir}[/red]", id="display_current_dir_header")
         yield Static("Enter a workshop item ID or link:")
 
 
