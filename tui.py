@@ -717,7 +717,7 @@ class WorkshopTUI(App):
         outdatedcounter = 0
         for current_row in range(modtable.row_count):
             row = modtable.get_row_at(current_row)
-            if row[5] == "Out of date":
+            if str(row[5]) == "Out of date":
                 outdatedcounter += 1
         if outdatedcounter == 0:
             outdatedcounter = "All mods up to date."
