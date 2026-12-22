@@ -8,7 +8,7 @@ Note: This branch was created so I can keep working on my project while waiting 
 
 The image below shows the progress of the TUI when this was commited.
 
-![UI Sketch](https://i.ibb.co/qLZ1Chtt/image.png)
+![UI Sketch](https://i.ibb.co/qLYCHKsg/image.png)
 
 ## Keybinds
 
