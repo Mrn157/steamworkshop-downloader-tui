@@ -323,7 +323,7 @@ class WorkshopTUI(App):
         for line in data_in_list.splitlines():
             if line.startswith("https://steamcommunity.com/sharedfiles/filedetails/?id="):
                 individual_mod = line.split("=", 1)[1]
-                self.install_workshop_item(individual_mod)
+                self.install_workshop_item(individual_mod, batch=True)
                 self.call_from_thread(self.advance_progressbar)
             if line.startswith("https://steamcommunity.com/workshop/filedetails/?id="):
                 individual_mod = line.split("=", 1)[1]
@@ -603,7 +603,7 @@ class WorkshopTUI(App):
             (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
             (mod_destination / "time_updated").write_text(time_updated)
             if not batch:
-                self.call_from_thread(stop_progressbar)
+                self.call_from_thread(self.stop_progressbar)
             if update:
                 self.notify("Updated sucessfully!")
             else:
