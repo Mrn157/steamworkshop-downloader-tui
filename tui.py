@@ -243,10 +243,10 @@ class WorkshopTUI(App):
         modfolder = row_cursor_highlighted[2]
         if modfolder in self.selected_mods: # if the current cursor row isnt in the selected_mods list, then run this
             self.selected_mods.remove(modfolder)
-            modtable.update_cell_at(Coordinate(modtable.cursor_row, 0), " ") # Change the index 0's column to [x]
+            modtable.update_cell_at(Coordinate(modtable.cursor_row, 0), "   ") # Change the index 0's column to [x]
         else: # but if it is, then run this
             self.selected_mods.add(modfolder)
-            modtable.update_cell_at(Coordinate(modtable.cursor_row, 0), "⚫") # Change the index 0's column to [x]
+            modtable.update_cell_at(Coordinate(modtable.cursor_row, 0), "[ ]") # Change the index 0's column to [x]
 
     def action_open_mods_directory_fm(self):
         if user_os == "Linux":
@@ -711,7 +711,7 @@ class WorkshopTUI(App):
             if current_number != self.number_must_match:
                 return
             if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row("  ", mod_name_from_api, folder.name, WmodID, modversion, uptodate_or_outdated, f"{totalmod_mb:.2f}MB")
+                modtable.add_row("   ", mod_name_from_api, folder.name, WmodID, modversion, uptodate_or_outdated, f"{totalmod_mb:.2f}MB")
 
         modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
         outdatedcounter = 0
