@@ -282,7 +282,7 @@ class WorkshopTUI(App):
 
         for current_row in range(table.row_count): # remember that this will repeat code for how many rows there are in the table
             row = table.get_row_at(current_row)
-            if row[5] == "Out of date" and row[3] != "-":
+            if str(row[5]) == "Out of date" and row[3] != "-":
                 outdated_ids.append(row[3]) # append adds the value in row [3] (is ID) to the end of the list
         if not outdated_ids:
             self.notify("All mods are already up to date.", severity="error")
