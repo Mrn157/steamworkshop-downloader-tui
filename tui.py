@@ -214,6 +214,7 @@ class WorkshopTUI(App):
         ("e", "export_list", "Export List"),
         ("c", "select_directory", "Select game directory"),
         ("o", "open_mods_directory_fm", "Open game directory"),
+        ("O", "open_selected_mod_directory_fm", "Open game directory"),
         ("space", "select_mods", "Select"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False),
@@ -242,8 +243,20 @@ class WorkshopTUI(App):
         elif user_os == "Windows":
             os.startfile(str(mods_dir))
         else:
-            self.notify("Sorry. Your Operating System is unsupported.")
+            self.notify("Sorry. Your Operating System is unsupported for this feature.")
             os.startfile(str(mods_dir))
+
+    def action_open_selected_mod_directory_fm(self):
+        if user_os == "Linux":
+            self.notify(f"Opening selected mod directory...")
+            modtable = self.query_one(DataTable)
+            selected_mod_directory = modtable.get_row_at(modtable.cursor_row)
+            selected_mod = mods_dir / selected_mod_directory[2]
+            subprocess.Popen(["xdg-open", str(selected_mod)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        elif user_os == "Windows":
+            os.startfile(str(mods_dir / selected_mod_directory[2]))
+        else:
+            self.notify("Sorry. Your Operating System is unsupported for this feature.")
 
     @work(thread=True)
     def action_all_outdated_updater(self):
