@@ -2,7 +2,14 @@ Note: This branch was created so I can keep working on my project while waiting 
 
 # SteamWorkshop-Downloader-tui
 
-[Keybinds](#Keybinds) • [Disclaimer](#Disclaimer) • [How to Run](#How-to-Run) • [Compilation Instructions](Compilation-Instructions) • [Description](#Description) • [Why?](#Why?) • [Questions](#Questions) • [AI Disclosure](#AI-Disclosure)
+[Keybinds](#Keybinds)
+[Disclaimer](#Disclaimer)
+[How to Run](#How-to-Run)
+[Compilation Instructions](Compilation-Instructions)
+[Description](#Description)
+[Why?](#Why?)
+[Questions](#Questions)
+[AI Disclosure](#AI-Disclosure)
 
 ## Screenshot
 
@@ -47,7 +54,7 @@ Then run the file with
 
 ### Prerequisites
 
-Python
+Python 3.7 or a later version. (May change)
 
 #### Linux and MacOS:
 
@@ -57,7 +64,7 @@ python3 -m venv .venv && source .venv/bin/activate
 ``` sh
 pip install -r requirements.txt
 ```
-# If you want to run the program without compiling
+##### If you want to run the program without compiling
 
 ``` sh 
 python tui.py
@@ -92,14 +99,14 @@ Please feel free to open any issues or contact me, if you find a bug.
 
 ### Why?
 
-I have an currently inactive Project Zomboid server. The Project Zomboid server runs on non-steam
+I have a currently inactive Project Zomboid server. The Project Zomboid server runs on non-steam
 mode so automatically pulling workshop mods is not possible.  I believe I would love to have a tool that I 
 can use that can do what I want it to do. I chose to not make it a Project Zomboid Workshop
 Downloader only tool so it can be used not just by people who want a terminal tool Project Zomboid
 Workshop Downloade tool like mine, but for also to avoid a scenario where a person
 stumbles upon my tool but is disappointed when they find out its a Project Zomboid exclusive tool.
 
-Idea List :
+Idea list :
 
 - [x] Basic Steam Workshop Downloader
 - [x] Make it a TUI
