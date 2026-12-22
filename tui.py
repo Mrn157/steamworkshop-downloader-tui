@@ -496,7 +496,7 @@ class WorkshopTUI(App):
 
         yield ProgressBar(total=100, show_eta=False, id="progress_bar")
 
-        yield Static(f"Downloading mods in: [red]{mods_dir}[/red]", id="display_current_dir_header")
+        yield Static(f"Downloading mods in: [underline]{mods_dir}[/underline]", id="display_current_dir_header")
         yield Static("Enter a workshop item ID or link:")
 
 
@@ -692,9 +692,9 @@ class WorkshopTUI(App):
                 outdatedcounter += 1
         if outdatedcounter == 0:
             outdatedcounter = "All mods up to date."
-            self.query_one("#mod_counter").update(f"{modcounter} mods installed. {outdatedcounter}") #.update changes the previous content with the parameter
+            self.query_one("#mod_counter").update(f"[underline]{modcounter}[/underline] mods installed. {outdatedcounter}") #.update changes the previous content with the parameter
         else:
-            self.query_one("#mod_counter").update(f"{modcounter} mods installed. [red]{outdatedcounter}[/red] mods are out of date.") #.update changes the previous content with the parameter
+            self.query_one("#mod_counter").update(f"[underline]{modcounter}[/underline] mods installed. [red]{outdatedcounter}[/red] mods are out of date.") #.update changes the previous content with the parameter
 
         if current_number == self.number_must_match: # Only the new refresher will set the variable to False
             self.refreshing = False
