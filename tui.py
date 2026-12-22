@@ -422,6 +422,14 @@ class WorkshopTUI(App):
 
     CSS = """
 
+    /* # = An id */
+
+    /* . = classes */
+
+    /* No # = A class */
+
+    /* Root container */
+
     #progress_bar {
         display: none; # Hide progressbar
         height: auto;
@@ -431,27 +439,10 @@ class WorkshopTUI(App):
         width: 1fr; # Remember to make the bar take the whole column
     }
 
-    /* # = An id */
-
-    #column_headers {
-        /* height: 1fr;  Remember to learn the how Xfr works */
-        height: auto; /* Remember auto in this case does like the bare-minimum height that column_headers fits */
-        border-bottom: solid grey;
-    }
-
-    /* . = classes */
-
-    .header-column {
-        width: 1fr;
-    }
 
     #installedbar {
         layout: horizontal;
         height: auto;
-        width: 1fr;
-    }
-
-    .gameinfo {
         width: 1fr;
     }
 
@@ -461,25 +452,6 @@ class WorkshopTUI(App):
 
     }
 
-    /* No # = A class */
-
-    InstalledMods {
-       width: 1fr;
-    }
-
-    VersionChecker {
-        width: 1fr;
-    }
-
-    UpdateChecker {
-        width: 1fr;
-    }
-
-    SizeChecker {
-        width: 1fr;
-    }
-
-    /* Root container */
 
     Screen {
         padding: 0 0;
@@ -535,7 +507,6 @@ class WorkshopTUI(App):
 
 
         with Static(id="installedbar"):
-            # yield Static("Project Zomboid | ID: 108600",classes="gameinfo") Remember to make this work in the future
             yield Static("Loading...",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
     def start_progressbar(self):
