@@ -68,7 +68,7 @@ if user_os == "Linux":
         shutil.rmtree(steamcmd_download_temp_dir)
 elif user_os == "Windows":
     if not (config_dir / "steamcmd").is_dir():
-        steamcmd_download_temp_dir = Path("~/.cache/steamworkshop-downloader-tui").expanduser()
+        steamcmd_download_temp_dir = Path("~/AppData/Local/Temp/steamworkshop-downloader-tui").expanduser()
         steamcmd_download_temp_dir.mkdir(exist_ok=True)
         url = "https://client-update.steamstatic.com/installer/steamcmd.zip"
         save_path = steamcmd_download_temp_dir / "steamcmd.zip"
@@ -76,14 +76,26 @@ elif user_os == "Windows":
         with zipfile.ZipFile(save_path, "r") as zip_ref:
             zip_ref.extractall(path=config_dir / "steamcmd")
         shutil.rmtree(steamcmd_download_temp_dir)
+elif user_os == "Darwin":
+    if not (config_dir / "steamcmd").is_dir():
+        steamcmd_downlaoder_temp_dir = Path("~/Library/Caches").expanduser()
+        steamcmd_download_temp_dir.mkdir(exist_ok=True)
+        url = "https://client-update.steamstatic.com/installer/steamcmd_osx.tar.gz"
+        save_path = steamcmd_download_temp_dir / "steamcmd_osx.tar.gz"
+        urllib.request.urlretreive(url, save_path)
+        with tarfile.open(save_path, "r:gz") as tar:
+            tar.extractall(path=config_dir / "steamcmd")
+        shutil.rmtree(steamcmd_download_temp_dir)
 else:
     print("Sorry. Your Operating System is not supported for automatic SteamCMD downloading.")
     print("Try installing SteamCMD on your OS's PATH equivalent.")
 
 if user_os == "Linux":
     steamcmd = (config_dir / "steamcmd" / "linux32" / "steamcmd")
-if user_os == "Windows":
+elif user_os == "Windows":
     steamcmd = (config_dir / "steamcmd" / "steamcmd.exe")
+elif user_os == "Darwin":
+    steamcmd = (config_dir / "steamcmd" / "steamcmd")
 
 # Fix for NixOS and forks (like Finix) users and potentially for non supported OS
 steamcmd_installed = shutil.which("steamcmd")
@@ -242,6 +254,8 @@ class WorkshopTUI(App):
             subprocess.Popen(["xdg-open", str(mods_dir)], stdout=subprocess.PIPE, stderr=subprocess.PIPE) # Poen is like @work(thread=True)
         elif user_os == "Windows":
             os.startfile(str(mods_dir))
+        elif user_os == "Darwin":
+            subprocess.Popen(["open", str(mods_dir)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         else:
             self.notify("Sorry. Your Operating System is unsupported for this feature.")
             os.startfile(str(mods_dir))
@@ -255,6 +269,8 @@ class WorkshopTUI(App):
             subprocess.Popen(["xdg-open", str(selected_mod)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         elif user_os == "Windows":
             os.startfile(str(mods_dir / selected_mod_directory[2]))
+        elif user_os == "Darwin":
+            subprocess.Popen(["open", str(mods_dir)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         else:
             self.notify("Sorry. Your Operating System is unsupported for this feature.")
 
