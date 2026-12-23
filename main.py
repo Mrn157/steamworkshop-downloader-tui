@@ -31,8 +31,17 @@ class WorkshopTUI(App):
     number_must_match = 0 # Remember for duplication bugs
     selected_mods = set() # Remember for selecting mods
     config_dir = config_dir
-    current_game = "Project Zomboid"
-    current_appID = "108600"
+
+    # Game Detection
+    if (game_dir / "Sandbox Presets").is_dir():
+            current_game = "Project Zomboid"
+            current_appID = "108600"
+    elif (game_dir / "zone").is_dir():
+        current_game = "Black Ops III"
+        current_appID = "311210"
+    else:
+        current_game = "Custom"
+        current_appID = "Automatic"
 
     BINDINGS = [
         # Mockup UI

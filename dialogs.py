@@ -86,4 +86,4 @@ class GameDialog(ModalScreen):
         elif event.button.id == "bo3_preset":
             self.dismiss(("Black Ops III", "311210"))
         elif event.button.id == "custom_preset":
-            self.dismiss(("Custom Mode", "Automatic"))
+            self.dismiss(("Custom", "Automatic"))
