@@ -72,11 +72,11 @@ pip install -r requirements.txt
 ##### If you want to run the program without compiling
 
 ``` sh 
-python tui.py
+python main.py
 ```
 
 ``` sh
-pip install pyinstaller && pyinstaller --onefile --name steamworkshop-downloader-tui tui.py
+pip install pyinstaller && pyinstaller --onefile --name steamworkshop-downloader-tui main.py
 ```
 
 Find the executable in `dist\steamworkshop-downloader-tui.exe`.
@@ -91,7 +91,7 @@ python -m venv .venv
 ```
 
 ``` powershell
-pip installer pyinstaller && pyinstaller --onefile --name steamworkshop-downloader-tui tui.py
+pip installer pyinstaller && pyinstaller --onefile --name steamworkshop-downloader-tui main.py
 ```
 
 Find the executable in `dist\steamworkshop-downloader-tui.exe`.

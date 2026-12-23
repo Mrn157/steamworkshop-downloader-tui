@@ -17,5 +17,5 @@ jobs:
             pyinstaller_ver: '==5.13.2'
             spec: 'steamworkshop-downloader-tui.spec'
             requirements: 'requirements.txt'
-            options: --onefile --name steamworkshop-downloader-tui tui.py
+            options: --onefile --name steamworkshop-downloader-tui main.py
             spec_options: # Custom arguments E.G --debug
