@@ -27,6 +27,8 @@ class DirectoryDialog(ModalScreen):
             new_dir = Path(self.query_one("#input_dir").value.strip()).expanduser()
             if (new_dir / "zone").is_dir(): # Detect if Black Ops 3 / BO3 For now use zone for checking if BO3, maybe change this in the future
                 Path(self.app.config_dir, "bo3").write_text(str(new_dir))
+            if (new_dir / "Sandbox Presets").is_dir(): # For Project Zomboid
+                Path(self.app.config_dir, "pz").write_text(str(new_dir))
             if new_dir == Path(".").expanduser():
                 self.notify("Please enter a folder.", severity="error")
             elif new_dir.is_dir():

@@ -47,7 +47,6 @@ class WorkshopTUI(App):
         # Mockup UI
         # ("B", "placeholder", "Browse to install a workshop item"), Remember to consider this in the future
         ("Ctrl+Q", "nothing", "Exit"),
-        # ("G", "placeholder4", "Change Game"), Rememeber to consider this in the future
         ("U", "all_outdated_updater", "Update All"),
         ("u", "update", "Update"),
         ("x", "uninstall", "Uninstall"),
@@ -164,7 +163,13 @@ class WorkshopTUI(App):
                     else:
                         self.action_select_directory()
                     self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}[/underline]")
-                    self.refresh_table()
+                elif self.current_game == "Project Zomboid":
+                    if (config_dir / "pz").is_file():
+                        pre_mods_dir = Path((config_dir / "pz").read_text().strip())
+                        mods_dir = pre_mods_dir / "mods"
+                    else:
+                        self.action_select_directory()
+                self.refresh_table()
                 self.query_one("#gamesituation").update(f"{self.current_game} | ID: {self.current_appID}")
                 self.notify(f"Switched game to [underline]{self.current_game}[/underline]")
 
