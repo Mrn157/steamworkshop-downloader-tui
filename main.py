@@ -17,7 +17,7 @@ from textual.widgets._progress_bar import PercentageStatus
 import cli
 from steamcmd_initialisation import user_os, staging_directory, config_dir, game_dir, mods_dir, steamcmd  # remember that these are variables
 from steam_api import get_app_id, get_name_of_mod, get_time_of_mod
-from dialogs import DirectoryDialog, InstallFromListDialog
+from dialogs import DirectoryDialog, InstallFromListDialog, GameDialog
 
 
 #######
@@ -45,6 +45,7 @@ class WorkshopTUI(App):
         ("r", "refresh", "Refresh"),
         ("i", "select_list", "Install List"),
         ("e", "export_list", "Export List"),
+        ("g", "game_preset", "Select game preset"),
         ("c", "select_directory", "Select game directory"),
         ("o", "open_mods_directory_fm", "Open game directory"),
         ("O", "open_selected_mod_directory_fm", "Open game directory"),
@@ -117,6 +118,40 @@ class WorkshopTUI(App):
             self.notify("All outdated mods sucessfully updated!", severity="warning")
         self.call_from_thread(self.stop_progressbar)
 
+
+    @work(thread=True)
+    def download_list(self, download_list):
+        data_in_list = download_list.read_text(errors="ignore") # to avoid crash from unrecognised symbols
+        self.notify("Downloading all mods from the list, this may take a while.", severity="warning")
+        self.call_from_thread(self.start_batch_progressbar, len(data_in_list.splitlines()))
+        for line in data_in_list.splitlines():
+            if line.startswith("https://steamcommunity.com/sharedfiles/filedetails/?id="):
+                individual_mod = line.split("=", 1)[1]
+                self.install_workshop_item(individual_mod, batch=True)
+                self.call_from_thread(self.advance_progressbar)
+            if line.startswith("https://steamcommunity.com/workshop/filedetails/?id="):
+                individual_mod = line.split("=", 1)[1]
+                self.install_workshop_item(individual_mod, batch=True)
+                self.call_from_thread(self.advance_progressbar)
+        self.call_from_thread(self.stop_progressbar)
+        # Make it a warning to differentiate from other notifications
+        self.notify("Finished dowloading all mods in the list!", severity="warning")
+
+    #######################
+    # MODALSCREEN RELATED #
+    #######################
+
+    def action_game_preset(self):
+        def manage_game(choice):
+            if choice:
+                new_game_name, new_appID = choice # catches the tuple, remember this is tuple unpacking
+                self.current_game = new_game_name
+                self.current_appID = new_appID
+                self.query_one("#gamesituation").update(f"{self.current_game} | ID: {self.current_appID}")
+                self.notify(f"Switched game to [underline]{self.current_game}[/underline]")
+
+        self.push_screen(GameDialog(), manage_game)
+
     def action_select_directory(self):
         def manage_directory(new_dir):
             if new_dir:
@@ -137,23 +172,7 @@ class WorkshopTUI(App):
         self.push_screen(InstallFromListDialog()) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
         # if new_dir doesnt count as something (not a 0, "" or None) then closing simply does nothing because the if statement got false
 
-    @work(thread=True)
-    def download_list(self, download_list):
-        data_in_list = download_list.read_text(errors="ignore") # to avoid crash from unrecognised symbols
-        self.notify("Downloading all mods from the list, this may take a while.", severity="warning")
-        self.call_from_thread(self.start_batch_progressbar, len(data_in_list.splitlines()))
-        for line in data_in_list.splitlines():
-            if line.startswith("https://steamcommunity.com/sharedfiles/filedetails/?id="):
-                individual_mod = line.split("=", 1)[1]
-                self.install_workshop_item(individual_mod, batch=True)
-                self.call_from_thread(self.advance_progressbar)
-            if line.startswith("https://steamcommunity.com/workshop/filedetails/?id="):
-                individual_mod = line.split("=", 1)[1]
-                self.install_workshop_item(individual_mod, batch=True)
-                self.call_from_thread(self.advance_progressbar)
-        self.call_from_thread(self.stop_progressbar)
-        # Make it a warning to differentiate from other notifications
-        self.notify("Finished dowloading all mods in the list!", severity="warning")
+    ##### END ########
 
     @work(thread=True)
     def action_export_list(self):
@@ -274,7 +293,7 @@ class WorkshopTUI(App):
 
     }
 
-    .gamesituation {
+    #gamesituation {
         width: 1fr;
     }
 
@@ -332,7 +351,7 @@ class WorkshopTUI(App):
 
 
         with Static(id="footerbar"):
-            yield Static(f"{self.current_game} | ID: {self.current_appID}", classes="gamesituation")
+            yield Static(f"{self.current_game} | ID: {self.current_appID}", id="gamesituation")
             yield Static("Loading...",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
     def start_progressbar(self):

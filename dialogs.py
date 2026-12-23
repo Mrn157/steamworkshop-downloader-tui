@@ -62,3 +62,26 @@ class InstallFromListDialog(ModalScreen):
                 self.app.download_list(download_list)
             else:
                 self.notify("Invalid file. Did you enter it correctly?", severity="error")
+
+class GameDialog(ModalScreen):
+    def compose(self):
+        yield Vertical(
+            Static("Select a game preset:")
+        )
+        yield Vertical(
+            Button("Project Zomboid (108600)", id="pz_preset"),
+            Button("Black Ops III (311210)", id="bo3_preset"),
+            Button("Others (Automatic)", id="custom_preset"),
+            Button("Cancel", id="game_cancel_button")
+        )
+
+    def on_button_pressed(self, event: Button.Pressed):
+        if event.button.id == "game_cancel_button":
+            self.dismiss()
+        elif event.button.id == "pz_preset":
+            # dismiss only takes one optional argument so we
+            self.dismiss(("Project Zomboid", "108600")) # Wrap it in two parentheses to make a tuple, a single container
+        elif event.button.id == "bo3_preset":
+            self.dismiss(("Black Ops III", "311210"))
+        elif event.button.id == "custom_preset":
+            self.dismiss(("Custom Mode", "Automatic"))
