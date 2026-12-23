@@ -31,6 +31,8 @@ class WorkshopTUI(App):
     number_must_match = 0 # Remember for duplication bugs
     selected_mods = set() # Remember for selecting mods
     config_dir = config_dir
+    current_game = "Project Zomboid"
+    current_appID = "108600"
 
     BINDINGS = [
         # Mockup UI
@@ -260,7 +262,7 @@ class WorkshopTUI(App):
     }
 
 
-    #installedbar {
+    #footerbar {
         layout: horizontal;
         height: auto;
         width: 1fr;
@@ -270,6 +272,10 @@ class WorkshopTUI(App):
         text-align: right;
         width: 1fr;
 
+    }
+
+    .gamesituation {
+        width: 1fr;
     }
 
 
@@ -325,8 +331,8 @@ class WorkshopTUI(App):
             yield Button("Download",id="download-button")
 
 
-
-        with Static(id="installedbar"):
+        with Static(id="footerbar"):
+            yield Static(f"{self.current_game} | ID: {self.current_appID}", classes="gamesituation")
             yield Static("Loading...",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
     def start_progressbar(self):
