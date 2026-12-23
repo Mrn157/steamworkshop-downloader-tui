@@ -1,0 +1,21 @@
+name: Compile MacOS executable
+
+on:
+  release:
+    types:
+      - released
+    workflow_dispatch:
+
+jobs:
+    pyinstaller:
+        runs-on: macos-latest
+        steps:
+        - name: Create Executable
+          uses: sayyid5416/pyinstaller@v1
+          with:
+            python_ver: '3.7'
+            pyinstaller_ver: '==5.13.2'
+            spec: 'steamworkshop-downloader-tui.spec'
+            requirements: 'requirements.txt'
+            options: --onefile --name steamworkshop-downloader-tui tui.py
+            spec_options: # Custom arguments E.G --debug
