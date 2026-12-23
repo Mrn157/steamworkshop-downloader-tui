@@ -1,3 +1,11 @@
+name: Compile Windows executable
+
+on:
+  release:
+    types:
+      - released
+    workflow_dispatch:
+
 jobs:
     pyinstaller:
         runs-on: windows-latest
