@@ -50,6 +50,11 @@ Then run the file with
 ./steamworkshop-downloader-tui
 ```
 
+### Disclaimer
+
+For NixOS or forks users, a method to get steamcmd command in my TUI working
+is to install it in package manager instead, my program detects if steamcmd is installed like on $PATH
+
 ## Compilation Instructions
 
 ### Prerequisites
