@@ -31,8 +31,7 @@ else:
 if (game_dir / "mods").is_dir():
     mods_dir = Path(game_dir / "mods").expanduser()
 else:
-    Path(game_dir / "mods").mkdir()
-    mods_dir = game_dir / "mods"
+    mods_dir = game_dir
 
 
 if user_os == "Linux":

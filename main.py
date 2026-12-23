@@ -144,9 +144,15 @@ class WorkshopTUI(App):
     def action_game_preset(self):
         def manage_game(choice):
             if choice:
+                global mods_dir
                 new_game_name, new_appID = choice # catches the tuple, remember this is tuple unpacking
                 self.current_game = new_game_name
                 self.current_appID = new_appID
+                if self.current_game == "Black Ops III":
+                    mods_dir = game_dir
+                    self.action_select_directory()
+                    self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}[/underline]")
+                    self.refresh_table()
                 self.query_one("#gamesituation").update(f"{self.current_game} | ID: {self.current_appID}")
                 self.notify(f"Switched game to [underline]{self.current_game}[/underline]")
 
@@ -157,11 +163,14 @@ class WorkshopTUI(App):
             if new_dir:
                 global game_dir, mods_dir # remember mods_dir so it has access to the new game directory
                 game_dir = Path(new_dir).expanduser()
-                mods_dir = game_dir / "mods"
+                if (game_dir / "mods").is_dir():
+                    mods_dir = Path(game_dir / "mods").expanduser()
+                else:
+                    mods_dir = game_dir
                 self.selected_mods.clear()
                 self.refresh_table()
                 self.notify(f"Directory set to {game_dir}", timeout=0.9)
-                self.query_one("#display_current_dir_header").update(f"Downloading mods in: [red]{mods_dir}[/red]")
+                self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}[/underline]")
         self.push_screen(DirectoryDialog(), manage_directory) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
 
     def action_select_list(self):
