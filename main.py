@@ -150,7 +150,10 @@ class WorkshopTUI(App):
                 self.current_appID = new_appID
                 if self.current_game == "Black Ops III":
                     mods_dir = game_dir
-                    self.action_select_directory()
+                    if (config_dir / "bo3").is_file():
+                        mods_dir = Path((config_dir / "bo3").read_text().strip()) # remember wrap so str fix
+                    else:
+                        self.action_select_directory()
                     self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}[/underline]")
                     self.refresh_table()
                 self.query_one("#gamesituation").update(f"{self.current_game} | ID: {self.current_appID}")

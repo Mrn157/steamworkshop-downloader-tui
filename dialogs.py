@@ -4,9 +4,11 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Static
 
 class DirectoryDialog(ModalScreen):
+
     def compose(self):
+
         yield Vertical(
-            Static("Enter the game directory :"),
+            Static("Enter the game directory:"),
             Static("Make sure it is the mod directory and the directory must have a directory called 'mods'"),
             Horizontal(
                 Input(placeholder="~/Zomboid", id="input_dir"),
@@ -23,6 +25,8 @@ class DirectoryDialog(ModalScreen):
             self.dismiss()
         elif event.button.id == "dir_save_button":
             new_dir = Path(self.query_one("#input_dir").value.strip()).expanduser()
+            if (new_dir / "zone").is_dir(): # Detect if Black Ops 3 / BO3 For now use zone for checking if BO3, maybe change this in the future
+                Path(self.app.config_dir, "bo3").write_text(str(new_dir))
             if new_dir == Path(".").expanduser():
                 self.notify("Please enter a folder.", severity="error")
             elif new_dir.is_dir():
