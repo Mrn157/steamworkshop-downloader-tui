@@ -95,9 +95,10 @@ class WorkshopTUI(App):
 
     @work(thread=True)
     def action_all_outdated_updater(self):
-        self.notify("Attemping to update all outdated mods...", severity="warning")
         table = self.query_one(DataTable)
         outdated_ids = [] # To track outdated ids
+        if outdated_ids:
+            self.notify("Attemping to update all outdated mods...", severity="warning")
 
         for current_row in range(table.row_count): # remember that this will repeat code for how many rows there are in the table
             row = table.get_row_at(current_row)
@@ -166,7 +167,7 @@ class WorkshopTUI(App):
         output = "\n".join(export_lines) # \n to indiciate new line, to seperate, .join makes the whole list (export_lines) into a single string
         list_path = (mods_dir / "mods.txt")
         (mods_dir / "mods.txt").write_text(output)
-        self.notify(f"{total_mods} mods exported! File exported to: {list_path}", timeout=3)
+        self.notify(f"{total_mods} mods exported! File exported to: {list_path}\nPress o to open the directory", timeout=4)
 
 
 
