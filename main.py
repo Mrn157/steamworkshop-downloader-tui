@@ -412,12 +412,12 @@ class WorkshopTUI(App):
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
         modtable.add_columns(
             "",
-            Text("Mod Name", style="bold green"),
-            Text("Directory", style="bold magenta"),
-            Text("ID", style="bold purple"),
-            Text("Version", style="bold blue"),
-            Text("Status", style="bold yellow"),
-            Text("File Size", style="bold orange")
+            Text("Mod Name", style="bold underline green"),
+            Text("Directory", style="bold underline magenta"),
+            Text("ID", style="bold underline purple"),
+            Text("Version", style="bold underline blue"),
+            Text("Status", style="bold underline yellow"),
+            Text("File Size", style="bold underline cyan")
         )
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
         self.refresh_table()
