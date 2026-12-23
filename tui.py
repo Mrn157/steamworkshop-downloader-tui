@@ -1,25 +1,25 @@
 import sys
-import cli # local cli.py
 import os
 import tarfile
 import zipfile
 import platform
 import subprocess
 import shutil
-import json
 import urllib.request
-import urllib.parse
 from rich import print as rprint
 from rich.text import Text
 from pathlib import Path
 from textual import work
 from textual.coordinate import Coordinate
-from textual.screen import ModalScreen
 from textual.binding import Binding
 from textual.app import App
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Footer, Header, Static, Input, DataTable, ProgressBar
 from textual.widgets._progress_bar import PercentageStatus
+# local
+import cli
+from steam_api import get_app_id, get_name_of_mod, get_time_of_mod
+from dialogs import DirectoryDialog, InstallFromListDialog
 
 user_os = platform.system()
 
@@ -51,9 +51,9 @@ else:
 
 
 
-# ###################
+###################
 # SETUP  STEAMCMD #
-# #################
+###################
 
 
 if user_os == "Linux":
@@ -102,107 +102,6 @@ steamcmd_installed = shutil.which("steamcmd")
 if steamcmd_installed:
     steamcmd = Path(steamcmd_installed)
 
-###3#######
-# WIDGETS #
-###########
-
-class DirectoryDialog(ModalScreen):
-    def compose(self):
-        yield Vertical(
-            Static("Enter the game directory :"),
-            Static("Make sure it is the mod directory and the directory must have a directory called 'mods'"),
-            Horizontal(
-                Input(placeholder="~/Zomboid", id="input_dir"),
-                Button("Cancel", id="dir_cancel_button"),
-                Button("Save", id="dir_save_button"),
-                Button("Use Default", id="dir_default_button"),
-                id="dialog"
-            ),
-        )
-
-    def on_button_pressed(self, event: Button.Pressed):
-        if event.button.id == "dir_cancel_button":
-
-            self.dismiss()
-        elif event.button.id == "dir_save_button":
-            new_dir = Path(self.query_one("#input_dir").value.strip()).expanduser()
-            if new_dir == Path(".").expanduser():
-                self.notify("Please enter a folder.", severity="error")
-            elif not (new_dir / "mods").is_dir():
-                self.notify("This directory does not have a mods folder.", severity="error")
-            elif new_dir.is_dir():
-                Path(config_dir, "config").write_text(str(new_dir)) # write the new_dir to config file
-                self.dismiss(new_dir)
-            else:
-                self.notify("Invalid folder. Did you enter it correctly?", severity="error")
-        elif event.button.id == "dir_default_button":
-            new_dir = Path("~/.config/steamworkshop-downloader-tui/").expanduser()
-            Path(config_dir, "config").write_text(str(new_dir))
-            self.dismiss(new_dir)
-
-class InstallFromListDialog(ModalScreen):
-    def compose(self):
-        yield Vertical(
-            Static("This lets you download mods from a list, useful for bulk downloading and sending to people."),
-            Static("Enter file location:"),
-            Horizontal(
-                Input(placeholder="~/Downloads/mods.txt", id="input_file_list"),
-                Button("Cancel", id="dir_cancel_button"),
-                Button("Download", id="dir_download_button"),
-                id="dialog"
-            ),
-        )
-
-    def on_button_pressed(self, event: Button.Pressed):
-        if event.button.id == "dir_cancel_button":
-            self.dismiss()
-        elif event.button.id == "dir_download_button":
-            download_list = Path(self.query_one("#input_file_list").value.strip()).expanduser()
-            if download_list == Path(".").expanduser():
-                self.notify("Please enter a file list.", severity="error")
-            elif download_list.is_file():
-                self.dismiss(download_list)
-                self.app.download_list(download_list)
-            else:
-                self.notify("Invalid file. Did you enter it correctly?", severity="error")
-
-##############
-# FUNCTION/S #
-##############
-
-# API STUFF
-api_url = "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
-
-def get_app_id(workshopID): # workshopID is a placeholder variable which then get moved o/n data =
-     # API STUFF
-    data = urllib.parse.urlencode({"itemcount": 1, "publishedfileids[0]": workshopID}).encode()
-    response = urllib.request.urlopen(api_url, data=data)
-    raw_text = response.read().decode("utf-8")
-    # print(raw_text)
-
-    parsed = json.loads(raw_text) # Like urlencode, converts raw_text, in this case,  into a python dictionary
-    # remember goto response goto publishedfile details .....  grab the first item in publishedfiledetails which is the first and only mod,  and assign it to "consumer_app_id":108600-,
-    app_id = parsed["response"]["publishedfiledetails"][0]["consumer_app_id"]
-    return app_id # remeber that this hands the app_id back to whoever called this function
-
-def get_name_of_mod(workshopID): # workshopID is a placeholder variable which then get moved o/n data =
-    data = urllib.parse.urlencode({"itemcount": 1, "publishedfileids[0]": workshopID}).encode()
-    response = urllib.request.urlopen(api_url, data=data)
-    raw_text = response.read().decode("utf-8")
-    parsed = json.loads(raw_text) # Like urlencode, converts raw_text, in this case,  into a python dictionary
-    # remember goto response goto publishedfile details .....  grab the first item in publishedfiledetails which is the first and only mod,  and assign it to "consumer_app_id":108600-,
-    name_of_mod = parsed["response"]["publishedfiledetails"][0]["title"]
-    return name_of_mod
-
-def get_time_of_mod(workshopID): # workshopID is a placeholder variable which then get moved o/n data =
-    data = urllib.parse.urlencode({"itemcount": 1, "publishedfileids[0]": workshopID}).encode()
-    response = urllib.request.urlopen(api_url, data=data)
-    raw_text = response.read().decode("utf-8")
-    parsed = json.loads(raw_text) # Like urlencode, converts raw_text, in this case,  into a python dictionary
-    # remember goto response goto publishedfile details .....  grab the first item in publishedfiledetails which is the first and only mod,  and assign it to "consumer_app_id":108600-,
-    name_of_mod = parsed["response"]["publishedfiledetails"][0]["time_updated"]
-    return name_of_mod
-
 #######
 # APP #
 #######
@@ -213,6 +112,7 @@ class WorkshopTUI(App):
     refreshing = False # Remember so I can stop refreshing if refreshing = True
     number_must_match = 0 # Remember for duplication bugs
     selected_mods = set() # Remember for selecting mods
+    config_dir = config_dir
 
     BINDINGS = [
         # Mockup UI

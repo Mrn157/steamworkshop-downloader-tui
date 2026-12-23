@@ -1,0 +1,64 @@
+from pathlib import Path
+from textual.containers import Horizontal, Vertical
+from textual.screen import ModalScreen
+from textual.widgets import Button, Input, Static
+
+class DirectoryDialog(ModalScreen):
+    def compose(self):
+        yield Vertical(
+            Static("Enter the game directory :"),
+            Static("Make sure it is the mod directory and the directory must have a directory called 'mods'"),
+            Horizontal(
+                Input(placeholder="~/Zomboid", id="input_dir"),
+                Button("Cancel", id="dir_cancel_button"),
+                Button("Save", id="dir_save_button"),
+                Button("Use Default", id="dir_default_button"),
+                id="dialog"
+            ),
+        )
+
+    def on_button_pressed(self, event: Button.Pressed):
+        if event.button.id == "dir_cancel_button":
+
+            self.dismiss()
+        elif event.button.id == "dir_save_button":
+            new_dir = Path(self.query_one("#input_dir").value.strip()).expanduser()
+            if new_dir == Path(".").expanduser():
+                self.notify("Please enter a folder.", severity="error")
+            elif not (new_dir / "mods").is_dir():
+                self.notify("This directory does not have a mods folder.", severity="error")
+            elif new_dir.is_dir():
+                Path(self.app.config_dir, "config").write_text(str(new_dir)) # write the new_dir to config file
+                self.dismiss(new_dir)
+            else:
+                self.notify("Invalid folder. Did you enter it correctly?", severity="error")
+        elif event.button.id == "dir_default_button":
+            new_dir = Path("~/.config/steamworkshop-downloader-tui/").expanduser()
+            Path(self.app.config_dir, "config").write_text(str(new_dir))
+            self.dismiss(new_dir)
+
+class InstallFromListDialog(ModalScreen):
+    def compose(self):
+        yield Vertical(
+            Static("This lets you download mods from a list, useful for bulk downloading and sending to people."),
+            Static("Enter file location:"),
+            Horizontal(
+                Input(placeholder="~/Downloads/mods.txt", id="input_file_list"),
+                Button("Cancel", id="dir_cancel_button"),
+                Button("Download", id="dir_download_button"),
+                id="dialog"
+            ),
+        )
+
+    def on_button_pressed(self, event: Button.Pressed):
+        if event.button.id == "dir_cancel_button":
+            self.dismiss()
+        elif event.button.id == "dir_download_button":
+            download_list = Path(self.query_one("#input_file_list").value.strip()).expanduser()
+            if download_list == Path(".").expanduser():
+                self.notify("Please enter a file list.", severity="error")
+            elif download_list.is_file():
+                self.dismiss(download_list)
+                self.app.download_list(download_list)
+            else:
+                self.notify("Invalid file. Did you enter it correctly?", severity="error")
