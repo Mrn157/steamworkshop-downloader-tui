@@ -382,9 +382,9 @@ class WorkshopTUI(App):
                     if not batch:
                         self.call_from_thread(self.stop_progressbar)
                     if update:
-                        self.notify(f"{row[2]} updated sucessfully!")
+                        self.notify(f"[underline]{name_mod}[/underline] updated sucessfully!")
                     else:
-                        self.notify(f"{row[2]} installed sucessfully!")
+                        self.notify(f"[underline]{name_mod}[/underline] installed sucessfully!")
         else:
             root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID)
             game_directory = Path(game_dir).expanduser()
