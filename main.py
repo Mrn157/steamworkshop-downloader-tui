@@ -351,13 +351,14 @@ class WorkshopTUI(App):
         if staging_directory.exists():
             shutil.rmtree(staging_directory) # Remember that this fixed corrupted/malfunctioning staging directory
         time_updated = str(get_time_of_mod(workshopID))
+        name_mod = str(get_name_of_mod(workshopID))
         appID = get_app_id(workshopID) # rememebr that this passes the variable stored inside workshopID to the function which then that function will use and run with the variable
         modtable = self.query_one(DataTable)
         row = modtable.get_row_at(modtable.cursor_row)
         if update:
-            self.notify(f"Attempting to update item {row[2]}.")
+            self.notify(f"Attempting to update [underline]{name_mod}[/underline].")
         else:
-            self.notify(f"Attempting to download item {row[2]}.")
+            self.notify(f"Attempting to download [underline]{name_mod}[/underline].")
         if not batch:
             self.call_from_thread(self.start_progressbar) # Remember that I used call_from_thread because of crash
         subprocess.run([steamcmd, "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"], capture_output=True)
