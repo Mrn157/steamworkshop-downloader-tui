@@ -65,7 +65,10 @@ DataTable {
     align: center middle;
 }
 
-#steamcmd_log {
+#log_box {
     display: none;
+}
+
+#steamcmd_log {
     height: 10;
 }

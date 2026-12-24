@@ -80,7 +80,7 @@ class WorkshopTUI(App):
     ################
 
     def action_toggle_logs(self):
-        log_box = self.query_one("#steamcmd_log")
+        log_box = self.query_one("#log_box")
         log_box.display = not log_box.display # Toggle will set display to true/false dependign on variable status
 
 
@@ -349,7 +349,11 @@ class WorkshopTUI(App):
 
         yield DataTable(id="ModTableWidget")
 
-        yield Log(id="steamcmd_log")
+        yield Vertical(
+            Static("[bold]Console Logs:[/bold]"),
+            Log(id="steamcmd_log"),
+            id="log_box"
+        )
 
         yield ProgressBar(total=100, show_eta=False, id="progress_bar")
 
