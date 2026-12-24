@@ -41,7 +41,7 @@ class WorkshopTUI(App):
         current_game = "Black Ops III"
         current_appID = "311210"
     elif (config_dir / "config").is_file():
-        current_game = "Default"
+        current_game = "Press [underline]G[/underline] to select a game preset"
         mods_dir = (config_dir / "mods")
         current_appID = "Automatic"
     else:
@@ -60,10 +60,10 @@ class WorkshopTUI(App):
         ("e", "export_list", "Export List"),
         ("G", "game_preset", "Select game preset"),
         ("c", "select_directory", "Select game directory"),
+        ("c", "game_preset_select_directory", "Change game preset's game directory"),
         ("o", "open_mods_directory_fm", "Open game directory"),
         ("O", "open_selected_mod_directory_fm", "Open game directory"),
         ("space", "select_mods", "Select"),
-        ("g", "game_preset_select_directory", "Change game preset's game directory"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False),
         Binding("h", "move_left", "Move left in the mod list", show=False),
@@ -71,7 +71,7 @@ class WorkshopTUI(App):
     ]
 
     def check_action(self, action, parameters): # parameters for tuple, prevent error
-        if action == "select_directory" and self.current_game != "Custom":
+        if action == "select_directory" and self.current_game != "Press [underline]G[/underline] to select a game preset":
             return None # Hide keybind and disable
         return True # Keep
 
@@ -178,20 +178,22 @@ class WorkshopTUI(App):
                             (mods_dir / "usermaps").mkdir(parents=True)
                     else:
                         self.action_game_preset_select_directory()
-                        self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}")
+                    self.query_one("#display_current_dir_header").update(f"Downloading mods and usermaps in: [underline]{mods_dir}[/underline]")
                 elif self.current_game == "Project Zomboid":
                     if (config_dir / "pz").is_file():
                         pre_mods_dir = Path((config_dir / "pz").read_text().strip())
                         mods_dir = pre_mods_dir / "mods"
                     else:
                         self.action_game_preset_select_directory()
+                    self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}[/underline]")
                 elif self.current_game == "Custom":
                     if (config_dir / "custom").is_file():
                         mods_dir = Path((config_dir / "custom").read_text().strip())
                     else:
                         self.action_game_preset_select_directory()
+
+                    self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}[/underline]")
                 self.refresh_bindings() # check_action
-                self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}[/underline]")
                 self.refresh_table()
                 self.query_one("#gamesituation").update(f"{self.current_game} | ID: {self.current_appID}")
                 self.notify(f"Switched game to [underline]{self.current_game}[/underline]")
