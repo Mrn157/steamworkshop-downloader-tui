@@ -478,12 +478,19 @@ class WorkshopTUI(App):
 
         elif appID == 311210: # Black Ops III
             root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID)
-            workshop_json = root_downloaded_mod / "workshop.json"
+            workshop_json = root_downloaded_mod / str(workshopID) / "workshop.json"
             if workshop_json.is_file():
                 bo3_mod_data = json.loads(workshop_json.read_text(errors="ignore"))
-                bo3_type = bo3_mod_data.get("Type", "mod")
+                bo3_type = bo3_mod_data.get("Type", "mod").lower() # return "mod" is there as a failsale (misery signals)
+                bo3_dir_name = bo3_mod_data.get("FolderName")
+                if bo3_type == "map":
+                    target_dir = (game_dir / "usermaps" / bo3_dir_name / "zone")
+                else:
+                    target_dir = (game_dir / "mods" / bo3_dir_name / "zone")
+                    target_dir.mkdir(parents=True)
+                target_dir.mkdir(parents=True, exist_ok=True)
             game_directory = Path(game_dir).expanduser()
-            mod_destination = game_directory / str(workshopID)
+            mod_destination = game_directory / target_dir
             update = mod_destination.exists() # Will give True if mod_destinaton.exists()
             if update: # So if mod_destination does exist then delete it, if not then don't
                 shutil.rmtree(mod_destination)
