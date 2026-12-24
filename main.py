@@ -65,6 +65,11 @@ class WorkshopTUI(App):
         Binding("l", "move_right", "Move right in the mod list", show=False)
     ]
 
+    def check_action(self, action, parameters): # parameters for tuple, prevent error
+        if action == "select_directory" and self.current_game != "Custom":
+            return None # Hide keybind and disable
+        return True # Keep
+
     def action_select_mods(self):
         modtable = self.query_one(DataTable)
         # Avoid issue if theres no mods
@@ -174,6 +179,7 @@ class WorkshopTUI(App):
                         mods_dir = Path((config_dir / "custom").read_text().strip())
                     else:
                         self.action_game_preset_select_directory()
+                self.refresh_bindings() # check_action
                 self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}[/underline]")
                 self.refresh_table()
                 self.query_one("#gamesituation").update(f"{self.current_game} | ID: {self.current_appID}")

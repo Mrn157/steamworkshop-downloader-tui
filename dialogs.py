@@ -9,7 +9,6 @@ class DirectoryDialog(ModalScreen):
 
         yield Vertical(
             Static("Enter the game directory:"),
-            Static("Make sure it is the mod directory and the directory must have a directory called 'mods'"),
             Horizontal(
                 Input(placeholder="~/Zomboid", id="input_dir"),
                 Button("Cancel", id="dir_cancel_button"),
