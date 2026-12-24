@@ -611,7 +611,9 @@ class WorkshopTUI(App):
             row = modtable.get_row_at(current_row)
             if str(row[5]) == "Out of date":
                 outdatedcounter += 1
-        if outdatedcounter == 0:
+        if modcounter == 0:
+            self.query_one("#mod_counter").update(f"No mods installed.")
+        elif outdatedcounter == 0:
             outdatedcounter = "All mods up to date."
             self.query_one("#mod_counter").update(f"[underline]{modcounter}[/underline] mods installed. {outdatedcounter}") #.update changes the previous content with the parameter
         else:
