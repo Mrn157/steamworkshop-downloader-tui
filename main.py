@@ -62,7 +62,7 @@ class WorkshopTUI(App):
         ("c", "select_directory", "Select game directory"),
         ("c", "game_preset_select_directory", "Change game preset's game directory"),
         ("o", "open_mods_directory_fm", "Open game directory"),
-        ("O", "open_selected_mod_directory_fm", "Open game directory"),
+        ("O", "open_selected_mod_directory_fm", "Open mod directory"),
         ("space", "select_mods", "Select"),
         ("l", "toggle_logs", "Toggle logs"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
@@ -113,14 +113,23 @@ class WorkshopTUI(App):
     def action_open_selected_mod_directory_fm(self):
         modtable = self.query_one(DataTable)
         selected_mod_directory = modtable.get_row_at(modtable.cursor_row)
-        selected_mod = mods_dir / selected_mod_directory[2]
-        self.notify(f"Opening {selected_mod_directory[1]} directory...")
+        folder_name = selected_mod_directory[2]
+
+        # For BO3, so usermaps and mods opening can oork
+        if (game_dir / "usermaps" / folder_name).is_dir():
+            selected_mod = game_dir / "usermaps" / folder_name / "zone"
+        elif (game_dir / "mods" / folder_name).is_dir():
+            selected_mod = game_dir / "mods" / folder_name / "zone"
+        else:
+            selected_mod = mods_dir / folder_name
+
+        self.notify(f"Opening {selected_mod_directory[1]} directory...", severity="warning")
         if user_os == "Linux":
             subprocess.Popen(["xdg-open", str(selected_mod)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         elif user_os == "Windows":
-            os.startfile(str(mods_dir / selected_mod_directory[2]))
+            os.startfile(str(selected_mod))
         elif user_os == "Darwin":
-            subprocess.Popen(["open", str(mods_dir)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            subprocess.Popen(["open", str(selected_mod)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         else:
             self.notify("Sorry. Your Operating System is unsupported for this feature.")
 
@@ -146,7 +155,7 @@ class WorkshopTUI(App):
             self.notify("All outdated mods sucessfully updated!", severity="warning")
         self.call_from_thread(self.stop_progressbar)
 
-        ########### END
+        ########### END ############
 
     @work(thread=True)
     def download_list(self, download_list):
