@@ -17,7 +17,7 @@ from textual.widgets._progress_bar import PercentageStatus
 import cli
 from steamcmd_initialisation import user_os, staging_directory, config_dir, game_dir, mods_dir, steamcmd  # remember that these are variables
 from steam_api import get_app_id, get_name_of_mod, get_time_of_mod
-from dialogs import DirectoryDialog, InstallFromListDialog, GameDialog
+from dialogs import DirectoryDialog, InstallFromListDialog, GameDialog, GamePresetDirectoryDialog
 
 
 #######
@@ -53,11 +53,12 @@ class WorkshopTUI(App):
         ("r", "refresh", "Refresh"),
         ("i", "select_list", "Install List"),
         ("e", "export_list", "Export List"),
-        ("g", "game_preset", "Select game preset"),
+        ("G", "game_preset", "Select game preset"),
         ("c", "select_directory", "Select game directory"),
         ("o", "open_mods_directory_fm", "Open game directory"),
         ("O", "open_selected_mod_directory_fm", "Open game directory"),
         ("space", "select_mods", "Select"),
+        ("g", "game_preset_select_directory", "Change game preset's game directory"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False),
         Binding("h", "move_left", "Move left in the mod list", show=False),
@@ -161,19 +162,39 @@ class WorkshopTUI(App):
                     if (config_dir / "bo3").is_file():
                         mods_dir = Path((config_dir / "bo3").read_text().strip()) # remember wrap so str fix
                     else:
-                        self.action_select_directory()
-                    self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}[/underline]")
+                        self.action_game_preset_select_directory()
                 elif self.current_game == "Project Zomboid":
                     if (config_dir / "pz").is_file():
                         pre_mods_dir = Path((config_dir / "pz").read_text().strip())
                         mods_dir = pre_mods_dir / "mods"
                     else:
-                        self.action_select_directory()
+                        self.action_game_preset_select_directory()
+                elif self.current_game == "Custom":
+                    if (config_dir / "custom").is_file():
+                        mods_dir = Path((config_dir / "custom").read_text().strip())
+                    else:
+                        self.action_game_preset_select_directory()
+                self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}[/underline]")
                 self.refresh_table()
                 self.query_one("#gamesituation").update(f"{self.current_game} | ID: {self.current_appID}")
                 self.notify(f"Switched game to [underline]{self.current_game}[/underline]")
 
         self.push_screen(GameDialog(), manage_game)
+
+    def action_game_preset_select_directory(self):
+        def manage_directory(new_dir):
+            if new_dir:
+                global game_dir, mods_dir # remember mods_dir so it has access to the new game directory
+                game_dir = Path(new_dir).expanduser()
+                if (game_dir / "mods").is_dir():
+                    mods_dir = Path(game_dir / "mods").expanduser()
+                else:
+                    mods_dir = game_dir
+                self.selected_mods.clear()
+                self.refresh_table()
+                self.notify(f"Directory set to {game_dir}", timeout=0.9)
+                self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}[/underline]")
+        self.push_screen(GamePresetDirectoryDialog(), manage_directory) # Creates and shows the subclass screen, 2nd argument runs when that screen is closed. For inputting game directory.
 
     def action_select_directory(self):
         def manage_directory(new_dir):

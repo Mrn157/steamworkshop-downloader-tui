@@ -25,10 +25,6 @@ class DirectoryDialog(ModalScreen):
             self.dismiss()
         elif event.button.id == "dir_save_button":
             new_dir = Path(self.query_one("#input_dir").value.strip()).expanduser()
-            if (new_dir / "zone").is_dir(): # Detect if Black Ops 3 / BO3 For now use zone for checking if BO3, maybe change this in the future
-                Path(self.app.config_dir, "bo3").write_text(str(new_dir))
-            if (new_dir / "Sandbox Presets").is_dir(): # For Project Zomboid
-                Path(self.app.config_dir, "pz").write_text(str(new_dir))
             if new_dir == Path(".").expanduser():
                 self.notify("Please enter a folder.", severity="error")
             elif new_dir.is_dir():
@@ -89,3 +85,42 @@ class GameDialog(ModalScreen):
             self.dismiss(("Black Ops III", "311210"))
         elif event.button.id == "custom_preset":
             self.dismiss(("Custom", "Automatic"))
+
+class GamePresetDirectoryDialog(ModalScreen):
+
+    def compose(self):
+
+        yield Vertical(
+            Static("You are entering the game preset's directory."),
+            Static("Enter the game directory:"),
+            Horizontal(
+                Input(placeholder="~/Zomboid", id="input_dir"),
+                Button("Cancel", id="dir_cancel_button"),
+                Button("Save", id="dir_save_button"),
+                id="dialog"
+            ),
+        )
+
+    def on_button_pressed(self, event: Button.Pressed):
+        if event.button.id == "dir_cancel_button":
+
+            self.dismiss()
+        elif event.button.id == "dir_save_button":
+            new_dir = Path(self.query_one("#input_dir").value.strip()).expanduser()
+            if (new_dir / "zone").is_dir(): # Detect if Black Ops 3 / BO3 For now use zone for checking if BO3, maybe change this in the future
+                Path(self.app.config_dir, "bo3").write_text(str(new_dir))
+            elif (new_dir / "Sandbox Presets").is_dir(): # For Project Zomboid
+                Path(self.app.config_dir, "pz").write_text(str(new_dir))
+            else:
+                Path(self.app.config_dir, "custom").write_text(str(new_dir))
+            if new_dir == Path(".").expanduser():
+                self.notify("Please enter a folder.", severity="error")
+            elif new_dir.is_dir():
+                Path(self.app.config_dir, "config").write_text(str(new_dir)) # write the new_dir to config file
+                self.dismiss(new_dir)
+            else:
+                self.notify("Invalid folder. Did you enter it correctly?", severity="error")
+        elif event.button.id == "dir_default_button":
+            new_dir = Path("~/.config/steamworkshop-downloader-tui/").expanduser()
+            Path(self.app.config_dir, "config").write_text(str(new_dir))
+            self.dismiss(new_dir)
