@@ -487,7 +487,6 @@ class WorkshopTUI(App):
                     target_dir = (game_dir / "usermaps" / bo3_dir_name / "zone")
                 else:
                     target_dir = (game_dir / "mods" / bo3_dir_name / "zone")
-                    target_dir.mkdir(parents=True)
                 target_dir.mkdir(parents=True, exist_ok=True)
             game_directory = Path(game_dir).expanduser()
             mod_destination = game_directory / target_dir
@@ -568,6 +567,12 @@ class WorkshopTUI(App):
     @work(thread=True)
     # A custom method
     def refresh_table(self):
+        # Check if BO3, if not bo3 then just scan single folder as usual
+        if self.current_game == "Black Ops III":
+            scan_dirs = [game_dir / "mods", game_dir / "usermaps"]
+        else:
+            scan_dirs = [mods_dir]
+
         self.refreshing = True
         self.number_must_match += 1
         # Since this isnt on a loop it doesnt change, so when its called in the for loop the variable still set to dis value
@@ -579,61 +584,64 @@ class WorkshopTUI(App):
         modtable = self.query_one(DataTable) # Remember this is added so you can control the widget DataTable
         modtable.cursor_type = "row" # Remember to make the cursor select the whole row
 
-        for folder in mods_dir.iterdir():
-            if current_number != self.number_must_match:
-                return
-            # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
-            totalmod_bytes = 0
-            totalmod_mb = 0
+        for base_dir in scan_dirs:
+            if not base_dir.is_dir():
+                continue
+            for folder in base_dir.iterdir():
+                if current_number != self.number_must_match:
+                    return
+                # Dont place inside in the for item loop because it'll keep wiping this variable everytime it loops
+                totalmod_bytes = 0
+                totalmod_mb = 0
 
-            mod_name_from_api = "-"
-            local_mod_update_time = "-"
-            remote_mod_update_time = "-"
+                mod_name_from_api = "-"
+                local_mod_update_time = "-"
+                remote_mod_update_time = "-"
 
-            mod_name_from_api = "-" # Placeholder, remember I added this so name duplication to non-downloaded by my tool  dont occur
-            WmodID = "-"
-            for workshop_id in folder.rglob("workshop_id"):
-                if workshop_id.is_file():
-                    WmodID = workshop_id.read_text()
+                mod_name_from_api = "-" # Placeholder, remember I added this so name duplication to non-downloaded by my tool  dont occur
+                WmodID = "-"
+                for workshop_id in folder.rglob("workshop_id"):
+                    if workshop_id.is_file():
+                        WmodID = workshop_id.read_text()
 
-            if WmodID != "-":
-                mod_name_from_api = get_name_of_mod(WmodID)
+                if WmodID != "-":
+                    mod_name_from_api = get_name_of_mod(WmodID)
 
-            for time_updated in folder.rglob("time_updated"):
-                if time_updated.is_file():
-                    local_mod_update_time = time_updated.read_text()
-                    remote_mod_update_time = str(get_time_of_mod(WmodID))
+                for time_updated in folder.rglob("time_updated"):
+                    if time_updated.is_file():
+                        local_mod_update_time = time_updated.read_text()
+                        remote_mod_update_time = str(get_time_of_mod(WmodID))
 
-            if local_mod_update_time == "-":
-                uptodate_or_outdated = "-"
-            elif local_mod_update_time == remote_mod_update_time:
-                uptodate_or_outdated = Text("Up to date", style="green")
-            else:
-                uptodate_or_outdated = Text("Out of date", style="red")
+                if local_mod_update_time == "-":
+                    uptodate_or_outdated = "-"
+                elif local_mod_update_time == remote_mod_update_time:
+                    uptodate_or_outdated = Text("Up to date", style="green")
+                else:
+                    uptodate_or_outdated = Text("Out of date", style="red")
 
-            # For loop for calculating size
-            for item in folder.rglob("*"):
-                if item.is_file():
-                    totalmod_bytes += item.stat().st_size # .st_size gets the size of a file in bytes
-                    totalmod_mb = totalmod_bytes / (1024 * 1024)
+                # For loop for calculating size
+                for item in folder.rglob("*"):
+                    if item.is_file():
+                        totalmod_bytes += item.stat().st_size # .st_size gets the size of a file in bytes
+                        totalmod_mb = totalmod_bytes / (1024 * 1024)
 
-            modversion = "-"
-            for modinfo in folder.rglob("mod.info"):
-                if modinfo.exists():
-                    if modinfo.is_file():
-                        data = modinfo.read_text(errors="ignore") # to avoid crash from unrecognised symbols
-                        for line in data.splitlines():
-                            if line.startswith("modversion="):
-                                modversion = line.split("=", 1)[1]
-                                break
-                            if line.startswith("modVersion="):
-                                modversion = line.split("=", 1)[1]
-                                break
+                modversion = "-"
+                for modinfo in folder.rglob("mod.info"):
+                    if modinfo.exists():
+                        if modinfo.is_file():
+                            data = modinfo.read_text(errors="ignore") # to avoid crash from unrecognised symbols
+                            for line in data.splitlines():
+                                if line.startswith("modversion="):
+                                    modversion = line.split("=", 1)[1]
+                                    break
+                                if line.startswith("modVersion="):
+                                    modversion = line.split("=", 1)[1]
+                                    break
 
-            if current_number != self.number_must_match:
-                return
-            if folder.is_dir(): # Remember So only folders are listed
-                modtable.add_row("   ", mod_name_from_api, folder.name, WmodID, modversion, uptodate_or_outdated, f"{totalmod_mb:.2f}MB")
+                if current_number != self.number_must_match:
+                    return
+                if folder.is_dir(): # Remember So only folders are listed
+                    modtable.add_row("   ", mod_name_from_api, folder.name, WmodID, modversion, uptodate_or_outdated, f"{totalmod_mb:.2f}MB")
 
         modcounter = modtable.row_count # modcounter will be assigned the number of the amount of rows
         outdatedcounter = 0
