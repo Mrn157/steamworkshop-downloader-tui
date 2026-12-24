@@ -295,19 +295,34 @@ class WorkshopTUI(App):
 
     @work(thread=True)
     def action_uninstall(self):
+        table = self.query_one(DataTable)
+        row = table.get_row_at(table.cursor_row) # gets the row of the current row that the cursor is on
         if self.selected_mods: # future me, this is different from selected_mod
             for mod in self.selected_mods: # mod will keep changing to each one of the items in the list
+                if (mods_dir / "usermaps" / mod).is_dir():
+                    selected_mod = mods_dir / "usermaps" / mod
+                elif (mods_dir / "mods" / mod).is_dir():
+                    selected_mod = mods_dir / "mods" / mod
+                else:
+                    selected_mod = Path(mods_dir).expanduser() / mod
+
                 mod = Path(mods_dir / mod)
-                shutil.rmtree(mod)
-                self.refresh_table()
+                shutil.rmtree(selected_mod)
+            self.refresh_table()
+            self.notify(f"Successfuly deleted {len(self.selected_mods)} mods!")
             self.selected_mods.clear()
             return
-        table = self.query_one(DataTable)
+        row = table.get_row_at(table.cursor_row) # gets the row of the current row that the cursor is on
         if table.row_count >= 1:
-            row = table.get_row_at(table.cursor_row) # gets the row of the current row that the cursor is on
             mod_name = row[2] # 0 is the first cell of a row so its the mod folder name
             self.notify(f"Deleting the mod: {mod_name}")
-            selected_mod = Path(mods_dir).expanduser() / mod_name
+            folder_name = row[2]
+            if (mods_dir / "usermaps" / folder_name).is_dir():
+                selected_mod = mods_dir / "usermaps" / folder_name
+            elif (mods_dir / "mods" / folder_name).is_dir():
+                selected_mod = mods_dir / "mods" / folder_name
+            else:
+                selected_mod = Path(mods_dir).expanduser() / mod_name
             if (selected_mod).exists():
                 shutil.rmtree(selected_mod)
             self.notify(f"Successfuly deleted the mod: {mod_name}")
