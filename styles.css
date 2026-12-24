@@ -1,0 +1,72 @@
+
+
+/* # = An id */
+
+/* . = classes */
+
+/* No # = A class */
+
+/* Root container */
+
+#progress_bar {
+    display: none; # Hide progressbar
+    height: auto;
+}
+
+Bar {
+    width: 1fr; # Remember to make the bar take the whole column
+}
+
+
+#footerbar {
+    layout: horizontal;
+    height: auto;
+    width: 1fr;
+}
+
+.modsituation {
+    text-align: right;
+    width: 1fr;
+
+}
+
+#gamesituation {
+    width: 1fr;
+}
+
+
+Screen {
+    padding: 0 0;
+}
+
+#DownloaderInput {
+    width: 1fr;
+}
+
+#Downloader {
+    height: auto;
+}
+
+DataTable {
+    height: 1fr;
+}
+
+/* Rememeber this is how you fix widget pushing away the others in the same column */
+#input_dir {
+    width: 1fr;
+}
+
+#input_file_list {
+    width: 1fr;
+}
+
+/* Input + Save/Cancel Directory dialog */
+#dialog {
+    align: center middle;
+}
+
+#steamcmd_log {
+    display: none;
+    height: 10;
+    border-top: solid gray;
+}

@@ -12,7 +12,7 @@ from textual.coordinate import Coordinate
 from textual.binding import Binding
 from textual.app import App
 from textual.containers import Horizontal, Vertical
-from textual.widgets import Button, Footer, Header, Static, Input, DataTable, ProgressBar
+from textual.widgets import Button, Footer, Header, Static, Input, DataTable, ProgressBar, Log
 from textual.widgets._progress_bar import PercentageStatus
 # local
 import cli
@@ -58,17 +58,22 @@ class WorkshopTUI(App):
         ("r", "refresh", "Refresh"),
         ("i", "select_list", "Install List"),
         ("e", "export_list", "Export List"),
-        ("G", "game_preset", "Select game preset"),
+        ("g", "game_preset", "Select game preset"),
         ("c", "select_directory", "Select game directory"),
         ("c", "game_preset_select_directory", "Change game preset's game directory"),
         ("o", "open_mods_directory_fm", "Open game directory"),
         ("O", "open_selected_mod_directory_fm", "Open game directory"),
         ("space", "select_mods", "Select"),
+        ("l", "toggle_logs", "Toggle logs"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False),
         Binding("h", "move_left", "Move left in the mod list", show=False),
         Binding("l", "move_right", "Move right in the mod list", show=False)
     ]
+
+    def action_toggle_logs(self):
+        log_box = self.query_one("#steamcmd_log")
+        log_box.display = not log_box.display # Toggle will set display to true/false dependign on variable status
 
     def check_action(self, action, parameters): # parameters for tuple, prevent error
         if action == "select_directory" and self.current_game != "Press [underline]G[/underline] to select a game preset":
@@ -327,83 +332,15 @@ class WorkshopTUI(App):
             self.notify("Why are you trying to update nothing?", severity="error")
 
 
-    CSS = """
-
-    /* # = An id */
-
-    /* . = classes */
-
-    /* No # = A class */
-
-    /* Root container */
-
-    #progress_bar {
-        display: none; # Hide progressbar
-        height: auto;
-    }
-
-    Bar {
-        width: 1fr; # Remember to make the bar take the whole column
-    }
-
-
-    #footerbar {
-        layout: horizontal;
-        height: auto;
-        width: 1fr;
-    }
-
-    .modsituation {
-        text-align: right;
-        width: 1fr;
-
-    }
-
-    #gamesituation {
-        width: 1fr;
-    }
-
-
-    Screen {
-        padding: 0 0;
-    }
-
-    #DownloaderInput {
-        width: 1fr;
-    }
-
-    #Downloader {
-        height: auto;
-    }
-
-    DataTable {
-        height: 1fr;
-    }
-
-    /* Rememeber this is how you fix widget pushing away the others in the same column */
-    #input_dir {
-        width: 1fr;
-    }
-
-    #input_file_list {
-        width: 1fr;
-    }
-
-    /* Input + Save/Cancel Directory dialog */
-    #dialog {
-        align: center middle;
-    }
-
-
-
-
-    """
+    CSS_PATH = "styles.css"
 
     def compose(self):
         yield Header()
         yield Footer()
 
         yield DataTable(id="ModTableWidget")
+
+        yield Log(id="steamcmd_log")
 
         yield ProgressBar(total=100, show_eta=False, id="progress_bar")
 
