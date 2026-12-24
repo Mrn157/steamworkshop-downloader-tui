@@ -71,14 +71,18 @@ class WorkshopTUI(App):
         Binding("l", "move_right", "Move right in the mod list", show=False)
     ]
 
+    # Remember this is a helper for displaying writing steamcmd logs to the log widget
+    def write_log(self, text):
+        self.query_one("#steamcmd_log").write_line(text)
+
+    ################
+    # ACTION STUFF #
+    ################
+
     def action_toggle_logs(self):
         log_box = self.query_one("#steamcmd_log")
         log_box.display = not log_box.display # Toggle will set display to true/false dependign on variable status
 
-    def check_action(self, action, parameters): # parameters for tuple, prevent error
-        if action == "select_directory" and self.current_game != "Press [underline]G[/underline] to select a game preset":
-            return None # Hide keybind and disable
-        return True # Keep
 
     def action_select_mods(self):
         modtable = self.query_one(DataTable)
@@ -142,6 +146,7 @@ class WorkshopTUI(App):
             self.notify("All outdated mods sucessfully updated!", severity="warning")
         self.call_from_thread(self.stop_progressbar)
 
+        ########### END
 
     @work(thread=True)
     def download_list(self, download_list):
@@ -161,6 +166,10 @@ class WorkshopTUI(App):
         # Make it a warning to differentiate from other notifications
         self.notify("Finished dowloading all mods in the list!", severity="warning")
 
+    def check_action(self, action, parameters): # parameters for tuple, prevent error
+        if action == "select_directory" and self.current_game != "Press [underline]G[/underline] to select a game preset":
+            return None # Hide keybind and disable
+        return True # Keep
     #######################
     # MODALSCREEN RELATED #
     #######################
@@ -383,7 +392,8 @@ class WorkshopTUI(App):
         name_mod = str(get_name_of_mod(workshopID))
         appID = get_app_id(workshopID) # rememebr that this passes the variable stored inside workshopID to the function which then that function will use and run with the variable
         modtable = self.query_one(DataTable)
-        row = modtable.get_row_at(modtable.cursor_row)
+        if modtable.row_count != 0:
+            row = modtable.get_row_at(modtable.cursor_row)
         if update:
             self.notify(f"Attempting to update [underline]{name_mod}[/underline].")
         else:
@@ -391,6 +401,19 @@ class WorkshopTUI(App):
         if not batch:
             self.call_from_thread(self.start_progressbar) # Remember that I used call_from_thread because of crash
         subprocess.run([steamcmd, "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"], capture_output=True)
+        process = subprocess.Popen(
+            [steamcmd, "+force_install_dir", str(staging_directory),
+             "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, # so errors will be in same pipe, so error logs will be visible in logs
+            text=True,
+        )
+
+        for line in process.stdout:
+            self.call_from_thread(self.write_log, line.rstrip()) #line.rstrip() to strip lines
+
+        process.wait() # remember that we're using popen and not run,  this makes it so behave like run, to make sure steacmd finishsd before the other code runws
+
         root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(workshopID)
         if appID == 108600: # Project Zomboid
             mod_directory = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(workshopID) / "mods"
