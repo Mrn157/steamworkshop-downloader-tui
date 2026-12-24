@@ -23,6 +23,9 @@ else:
     Path("~/.config/steamworkshop-downloader-tui").expanduser().mkdir(parents=True, exist_ok=True)
     config_dir = Path("~/.config/steamworkshop-downloader-tui").expanduser()
 
+if not (config_dir / "mods").exists():
+    (config_dir / "mods").mkdir(parents=True)
+
 if (config_dir / "config").exists():
     game_dir = Path((config_dir / "config").read_text()).expanduser()
 else:

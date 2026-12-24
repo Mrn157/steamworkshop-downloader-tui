@@ -3,6 +3,7 @@ import shutil
 import os
 import subprocess
 import urllib.request
+import json
 from rich import print as rprint
 from rich.text import Text
 from pathlib import Path
@@ -15,7 +16,7 @@ from textual.widgets import Button, Footer, Header, Static, Input, DataTable, Pr
 from textual.widgets._progress_bar import PercentageStatus
 # local
 import cli
-from steamcmd_initialisation import user_os, staging_directory, config_dir, game_dir, mods_dir, steamcmd  # remember that these are variables
+from initialisation import user_os, staging_directory, config_dir, game_dir, mods_dir, steamcmd  # remember that these are variables
 from steam_api import get_app_id, get_name_of_mod, get_time_of_mod
 from dialogs import DirectoryDialog, InstallFromListDialog, GameDialog, GamePresetDirectoryDialog
 
@@ -39,6 +40,10 @@ class WorkshopTUI(App):
     elif (game_dir / "zone").is_dir():
         current_game = "Black Ops III"
         current_appID = "311210"
+    elif (config_dir / "config").is_file():
+        current_game = "Default"
+        mods_dir = (config_dir / "mods")
+        current_appID = "Automatic"
     else:
         current_game = "Custom"
         current_appID = "Automatic"
@@ -158,7 +163,7 @@ class WorkshopTUI(App):
     def action_game_preset(self):
         def manage_game(choice):
             if choice:
-                global mods_dir
+                global mods_dir, game_dir
                 new_game_name, new_appID = choice # catches the tuple, remember this is tuple unpacking
                 self.current_game = new_game_name
                 self.current_appID = new_appID
@@ -166,8 +171,14 @@ class WorkshopTUI(App):
                     mods_dir = game_dir
                     if (config_dir / "bo3").is_file():
                         mods_dir = Path((config_dir / "bo3").read_text().strip()) # remember wrap so str fix
+                        game_dir = mods_dir
+                        if not (mods_dir / "mods").is_dir():
+                            (mods_dir / "mods").mkdir(parents=True)
+                        if not (mods_dir / "usermaps").is_dir():
+                            (mods_dir / "usermaps").mkdir(parents=True)
                     else:
                         self.action_game_preset_select_directory()
+                        self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}")
                 elif self.current_game == "Project Zomboid":
                     if (config_dir / "pz").is_file():
                         pre_mods_dir = Path((config_dir / "pz").read_text().strip())
@@ -464,6 +475,30 @@ class WorkshopTUI(App):
                         self.notify(f"[underline]{name_mod}[/underline] updated sucessfully!")
                     else:
                         self.notify(f"[underline]{name_mod}[/underline] installed sucessfully!")
+
+        elif appID == 311210: # Black Ops III
+            root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID)
+            workshop_json = root_downloaded_mod / "workshop.json"
+            if workshop_json.is_file():
+                bo3_mod_data = json.loads(workshop_json.read_text(errors="ignore"))
+                bo3_type = bo3_mod_data.get("Type", "mod")
+            game_directory = Path(game_dir).expanduser()
+            mod_destination = game_directory / str(workshopID)
+            update = mod_destination.exists() # Will give True if mod_destinaton.exists()
+            if update: # So if mod_destination does exist then delete it, if not then don't
+                shutil.rmtree(mod_destination)
+            shutil.move(root_downloaded_mod / str(workshopID), mod_destination)
+            (mod_destination / "workshop_id").write_text(workshopID) # On the root directory of a mod, create a file with the workshopID
+            (mod_destination / "time_updated").write_text(time_updated)
+            if not batch:
+                self.call_from_thread(self.stop_progressbar)
+            if update:
+                self.notify("Updated sucessfully!")
+            else:
+                self.notify("Installed sucessfully!")
+            self.refresh_table()
+
+
         else:
             root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID)
             game_directory = Path(game_dir).expanduser()
@@ -480,7 +515,7 @@ class WorkshopTUI(App):
                 self.notify("Updated sucessfully!")
             else:
                 self.notify("Installed sucessfully!")
-
+            self.refresh_table()
     # Add this, without the next line, textual waits for on_mount to be finished before showing first frame
     @work(thread=True)
     # I thought of def compose being a cup while def on_mount is the juice
