@@ -41,7 +41,7 @@ class WorkshopTUI(App):
         current_game = "Black Ops III"
         current_appID = "311210"
     elif (config_dir / "config").is_file():
-        current_game = "Press [underline]G[/underline] to select a game preset"
+        current_game = "Press [underline]g[/underline] to select a game preset"
         mods_dir = (config_dir / "mods")
         current_appID = "Automatic"
     else:
@@ -167,7 +167,7 @@ class WorkshopTUI(App):
         self.notify("Finished dowloading all mods in the list!", severity="warning")
 
     def check_action(self, action, parameters): # parameters for tuple, prevent error
-        if action == "select_directory" and self.current_game != "Press [underline]G[/underline] to select a game preset":
+        if action == "select_directory" and self.current_game != "Press [underline]g[/underline] to select a game preset":
             return None # Hide keybind and disable
         return True # Keep
     #######################
@@ -268,7 +268,7 @@ class WorkshopTUI(App):
         output = "\n".join(export_lines) # \n to indiciate new line, to seperate, .join makes the whole list (export_lines) into a single string
         list_path = (mods_dir / "mods.txt")
         (mods_dir / "mods.txt").write_text(output)
-        self.notify(f"{total_mods} mods exported! File exported to: {list_path}\nPress o to open the directory", timeout=4)
+        self.notify(f"{total_mods} mods exported! File exported to: {list_path}\nPress [underline]o[/underline] to open the directory", timeout=4)
 
 
 
