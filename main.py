@@ -417,6 +417,8 @@ class WorkshopTUI(App):
 
     @work(thread=True)
     def track_download_progress(self, process, appID, workshopID, total_bytes):
+        if total_bytes == 0:
+            self.notify("The mod you are downloading has a inaccurate file_size from api, it is normal for it to say 100% even while its downloading.", severity="warning")
         dl_dir = staging_directory / "steamapps" / "workshop" / "downloads" / str(appID) / str(workshopID)
         self.call_from_thread(self.start_batch_progressbar, total_bytes)
         while process.poll() is None:
