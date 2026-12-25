@@ -91,11 +91,23 @@ class WorkshopTUI(App):
             return
         row_cursor_highlighted = modtable.get_row_at(modtable.cursor_row)
         modfolder = row_cursor_highlighted[2]
+
         if modfolder in self.selected_mods: # if the current cursor row isnt in the selected_mods list, then run this
             self.selected_mods.remove(modfolder)
             modtable.update_cell_at(Coordinate(modtable.cursor_row, 0), "   ") # Change the index 0's column to [x]
+        elif (mods_dir / "usermaps" / modfolder) in self.selected_mods:
+            self.selected_mods.remove(mods_dir / "usermaps" / modfolder)
+            modtable.update_cell_at(Coordinate(modtable.cursor_row, 0), "   ")
+        elif (mods_dir / "mods" / modfolder) in self.selected_mods:
+            self.selected_mods.remove(mods_dir / "mods" / modfolder)
+            modtable.update_cell_at(Coordinate(modtable.cursor_row, 0), "   ")
         else: # but if it is, then run this
-            self.selected_mods.add(modfolder)
+            if (mods_dir / "usermaps" / modfolder).is_dir():
+                self.selected_mods.add(mods_dir / "usermaps" / modfolder)
+            elif (mods_dir / "mods" / modfolder).is_dir():
+                self.selected_mods.add(mods_dir / "mods" / modfolder)
+            else:
+                self.selected_mods.add(modfolder)
             modtable.update_cell_at(Coordinate(modtable.cursor_row, 0), "[ ]") # Change the index 0's column to [x]
 
     def action_open_mods_directory_fm(self):
@@ -428,7 +440,6 @@ class WorkshopTUI(App):
             self.notify(f"Attempting to download [underline]{name_mod}[/underline].")
         if not batch:
             self.call_from_thread(self.start_progressbar) # Remember that I used call_from_thread because of crash
-        subprocess.run([steamcmd, "+force_install_dir", str(staging_directory), "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"], capture_output=True)
         process = subprocess.Popen(
             [steamcmd, "+force_install_dir", str(staging_directory),
              "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"],
