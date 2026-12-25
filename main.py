@@ -519,7 +519,7 @@ class WorkshopTUI(App):
         else:
             root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID)
             game_directory = Path(game_dir).expanduser()
-            mod_destination = game_directory / "mods" / str(workshopID) # EX: /home/mrn1/.config/steamworkshop-downloader-tui/mods/
+            mod_destination = game_directory / str(workshopID) # EX: /home/mrn1/.config/steamworkshop-downloader-tui/mods/
             update = mod_destination.exists() # Will give True if mod_destinaton.exists()
             if update: # So if mod_destination does exist then delete it, if not then don't
                 shutil.rmtree(mod_destination)
