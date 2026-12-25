@@ -395,6 +395,7 @@ class WorkshopTUI(App):
 
         yield Vertical(
             Static(f"Loading...", id="progress_bar_mod_status"),
+            Static(f"Speed: N/A", id="progress_bar_mod_speed_status"),
             ProgressBar(total=100, show_eta=False, id="actual_progress_bar"),
             id="progress_bar_container"
         )
@@ -412,8 +413,12 @@ class WorkshopTUI(App):
             yield Static(f"{self.current_game} | ID: {self.current_appID}", id="gamesituation")
             yield Static("Loading...",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
-    def set_progress(self, current_bytes):
+    def set_progress(self, current_bytes): # The progress bar E.G -------- 99%
         self.query_one("#actual_progress_bar").update(progress=current_bytes)
+
+    def set_speed_status(self, mb_per_sec): # the current speed: N/A
+        self.query_one("#progress_bar_mod_speed_status").update(f"Speed: {mb_per_sec:.2f}MB/s")
+
 
     @work(thread=True)
     def track_download_progress(self, process, appID, workshopID, total_bytes):
@@ -421,14 +426,20 @@ class WorkshopTUI(App):
             self.notify("The mod you are downloading has a inaccurate file_size from api, it is normal for it to say 100% even while its downloading.", severity="warning")
         dl_dir = staging_directory / "steamapps" / "workshop" / "downloads" / str(appID) / str(workshopID)
         self.call_from_thread(self.start_batch_progressbar, total_bytes)
+        last_bytes = 0 # this is default, varialbe will be used for remembering the amount downloaded in the 0.5 time frame
         while process.poll() is None:
             downloaded_bytes = 0 # downloaded bytes per 0.5 second
             if dl_dir.exists():
                 for item in dl_dir.rglob("*"):
                     if item.is_file():
+                        # downloaded_bytes is the directories total size, but it changes because yk its downloading
                         downloaded_bytes += item.stat().st_size # st_size ges the size of a file in bytes
                 self.call_from_thread(self.set_progress, downloaded_bytes)
-                time.sleep(0.5) # to make it not rapidly change the download
+                bytes_per_sec = (downloaded_bytes - last_bytes) / 0.5 # get the difference of the old new size vs the previous directory size e.g (3 - 2) / 0.5
+                mb_per_sec = bytes_per_sec / (1024 * 1024) # how u calculate bytes > mb
+                last_bytes = downloaded_bytes
+                self.call_from_thread(self.set_speed_status, mb_per_sec)
+                time.sleep(1.0) # to make it not rapidly change the download
 
     def start_progressbar(self):
         bar_container = self.query_one("#progress_bar_container")
@@ -476,7 +487,7 @@ class WorkshopTUI(App):
         if not batch:
             self.call_from_thread(self.track_download_progress, process, appID, workshopID, get_size_of_mod(workshopID))
 
-        self.query_one("#progress_bar_mod_status").update(f"Installing {name_mod}...")
+        self.query_one("#progress_bar_mod_status").update(f"Downloading {name_mod}...")
 
         for line in process.stdout:
             self.call_from_thread(self.write_log, line.rstrip()) #line.rstrip() to strip lines
