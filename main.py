@@ -395,8 +395,9 @@ class WorkshopTUI(App):
 
         yield Vertical(
             Static(f"Loading...", id="progress_bar_mod_status"),
-            Static(f"Speed: N/A", id="progress_bar_mod_speed_status"),
+            Static(f"Speed: 0.00MB/s", id="progress_bar_mod_speed_status"),
             ProgressBar(total=100, show_eta=False, id="actual_progress_bar"),
+            Static("Percentage of the mods in the batch done:", id="items_progress_bar_status"),
             ProgressBar(show_eta=False, id="items_progress_bar"),
             id="progress_bar_container"
         )
@@ -424,11 +425,11 @@ class WorkshopTUI(App):
     @work(thread=True)
     def track_download_progress(self, process, appID, workshopID, total_bytes):
         if total_bytes == 0:
-            self.notify("The mod you are downloading has a inaccurate file_size from api, falling back to looping progress bar.", severity="warning")
-            self.call_from_thread(self.start_progressbar)
+            self.notify("Failed to get mod's file_size, falling back to looping progress bar.", severity="warning")
+            self.call_from_thread(self.start_fallback_progressbar)
             return
         dl_dir = staging_directory / "steamapps" / "workshop" / "downloads" / str(appID) / str(workshopID)
-        self.call_from_thread(self.start_batch_progressbar, total_bytes)
+        self.call_from_thread(self.start_progressbar, total_bytes)
         last_bytes = 0 # this is default, varialbe will be used for remembering the amount downloaded in the 0.5 time frame
         while process.poll() is None:
             downloaded_bytes = 0 # downloaded bytes per 0.5 second
@@ -444,7 +445,7 @@ class WorkshopTUI(App):
                 self.call_from_thread(self.set_speed_status, mb_per_sec)
                 time.sleep(1.0) # to make it not rapidly change the download
 
-    def start_progressbar(self):
+    def start_fallback_progressbar(self):
         bar_container = self.query_one("#progress_bar_container")
         bar_container.display = True
         bar = self.query_one("#actual_progress_bar")
@@ -456,15 +457,24 @@ class WorkshopTUI(App):
         bar_container.display = False
         bar = self.query_one("#actual_progress_bar")
 
-    def start_batch_progressbar(self, total_items):
+    def start_progressbar(self, total_items):
         bar_container = self.query_one("#progress_bar_container")
         bar_container.display = True
         bar = self.query_one("#actual_progress_bar")
         self.query_one(PercentageStatus).display = True
         bar.update(total=total_items, progress=0) # makes the total be the total_items in a batch
 
+    def start_batch_progressbar(self, total_items):
+        bar_container = self.query_one("#progress_bar_container")
+        bar_container.display = True
+        actual_bar = self.query_one("#actual_progress_bar")
+        self.query_one(PercentageStatus).display = True
+        items_bar = self.query_one("#items_progress_bar")
+        items_bar.display = True
+        items_bar.update(total=total_items, progress=0) # makes the total be the total_items in a batch
+
     def advance_progressbar(self):
-        self.query_one("#actual_progress_bar").advance(1) # Advances by one like +=
+        self.query_one("#items_progress_bar").advance(1) # Advances by one like +=
 
     def install_workshop_item(self, workshopID, update=False, batch=False): # update= for canceling installation and batch= for enabling batch progress bar functions
         if staging_directory.exists():
@@ -488,7 +498,10 @@ class WorkshopTUI(App):
             text=True,
         )
         if not batch:
-            self.call_from_thread(self.track_download_progress, process, appID, workshopID, get_size_of_mod(workshopID))
+            self.query_one("#items_progress_bar").display = False
+            self.query_one("#items_progress_bar_status").display = False
+
+        self.call_from_thread(self.track_download_progress, process, appID, workshopID, get_size_of_mod(workshopID))
 
         self.query_one("#progress_bar_mod_status").update(f"Downloading {name_mod}...")
 
