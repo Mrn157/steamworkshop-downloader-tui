@@ -1,3 +1,4 @@
+import time
 import sys
 import shutil
 import os
@@ -17,7 +18,7 @@ from textual.widgets._progress_bar import PercentageStatus
 # local
 import cli
 from initialisation import user_os, staging_directory, config_dir, game_dir, mods_dir, steamcmd  # remember that these are variables
-from steam_api import get_app_id, get_name_of_mod, get_time_of_mod
+from steam_api import get_app_id, get_name_of_mod, get_time_of_mod, get_size_of_mod
 from dialogs import DirectoryDialog, InstallFromListDialog, GameDialog, GamePresetDirectoryDialog
 
 
@@ -70,6 +71,7 @@ class WorkshopTUI(App):
         Binding("h", "move_left", "Move left in the mod list", show=False),
         Binding("l", "move_right", "Move right in the mod list", show=False)
     ]
+
 
     # Remember this is a helper for displaying writing steamcmd logs to the log widget
     def write_log(self, text):
@@ -410,6 +412,22 @@ class WorkshopTUI(App):
             yield Static(f"{self.current_game} | ID: {self.current_appID}", id="gamesituation")
             yield Static("Loading...",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
+    def set_progress(self, current_bytes):
+        self.query_one("#actual_progress_bar").update(progress=current_bytes)
+
+    @work(thread=True)
+    def track_download_progress(self, process, appID, workshopID, total_bytes):
+        dl_dir = staging_directory / "steamapps" / "workshop" / "downloads" / str(appID) / str(workshopID)
+        self.call_from_thread(self.start_batch_progressbar, total_bytes)
+        while process.poll() is None:
+            downloaded_bytes = 0 # downloaded bytes per 0.5 second
+            if dl_dir.exists():
+                for item in dl_dir.rglob("*"):
+                    if item.is_file():
+                        downloaded_bytes += item.stat().st_size # st_size ges the size of a file in bytes
+                self.call_from_thread(self.set_progress, downloaded_bytes)
+                time.sleep(0.5) # to make it not rapidly change the download
+
     def start_progressbar(self):
         bar_container = self.query_one("#progress_bar_container")
         bar_container.display = True
@@ -445,8 +463,7 @@ class WorkshopTUI(App):
             self.notify(f"Attempting to update [underline]{name_mod}[/underline].")
         else:
             self.notify(f"Attempting to download [underline]{name_mod}[/underline].")
-        if not batch:
-            self.call_from_thread(self.start_progressbar) # Remember that I used call_from_thread because of crash
+
         process = subprocess.Popen(
             [steamcmd, "+force_install_dir", str(staging_directory),
              "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"],
@@ -454,6 +471,8 @@ class WorkshopTUI(App):
             stderr=subprocess.STDOUT, # so errors will be in same pipe, so error logs will be visible in logs
             text=True,
         )
+        if not batch:
+            self.call_from_thread(self.track_download_progress, process, appID, workshopID, get_size_of_mod(workshopID))
 
         self.query_one("#progress_bar_mod_status").update(f"Installing {name_mod}...")
 

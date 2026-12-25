@@ -33,3 +33,11 @@ def get_time_of_mod(workshopID): # workshopID is a placeholder variable which th
     # remember goto response goto publishedfile details .....  grab the first item in publishedfiledetails which is the first and only mod,  and assign it to "consumer_app_id":108600-,
     name_of_mod = parsed["response"]["publishedfiledetails"][0]["time_updated"]
     return name_of_mod
+
+def get_size_of_mod(workshopID):
+    data = urllib.parse.urlencode({"itemcount": 1, "publishedfileids[0]": workshopID}).encode()
+    response = urllib.request.urlopen(api_url, data=data)
+    raw_text = response.read().decode("utf-8")
+    parsed = json.loads(raw_text)
+    size_of_mod = int(parsed["response"]["publishedfiledetails"][0]["file_size"])
+    return size_of_mod
