@@ -33,7 +33,7 @@ The image below shows the progress of the TUI when this was commited.
 | <kbd>o</kbd> | Opens the current mod directory in the file manager. |
 | <kbd>O</kbd> | Opens the current mod's directory in the file manager. |
 | <kbd>space</kbd> | Selects a mod, for uninstaller/updating selected mods |
-| <kbd>l</kbd> | Show SteamCMD console logs  |
+| <kbd>v</kbd> | Show SteamCMD console logs  |
 | <kbd>h</kbd> or <kbd>left_arrow</kbd> | Move left in mod list|
 | <kbd>l</kbd> or <kbd>right_arrow</kbd> | Move right  in mod list|
 | <kbd>k</kbd> or <kbd>up_arrow</kbd> | Move up in mod list |

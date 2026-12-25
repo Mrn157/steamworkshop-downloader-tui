@@ -64,7 +64,7 @@ class WorkshopTUI(App):
         ("o", "open_mods_directory_fm", "Open game directory"),
         ("O", "open_selected_mod_directory_fm", "Open mod directory"),
         ("space", "select_mods", "Select"),
-        ("l", "toggle_logs", "Toggle logs"),
+        ("v", "toggle_logs", "Toggle logs"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False),
         Binding("h", "move_left", "Move left in the mod list", show=False),
@@ -452,7 +452,7 @@ class WorkshopTUI(App):
                 if folder.is_dir():
                     mod_destination = game_directory / "mods" / folder.name # EX: /home/mrn1/Zomboid/mods/CommonSense
                     mod_subdirectory = mod_directory / folder.name # I can also just use the folder variable
-                    update = mod_destination.exists() # Will give True if mod_destinaton.exists()
+                    update = mod_destination.is_dir() # Will give True if mod_destinaton.is_dir()
                     if update:
                         shutil.rmtree(mod_destination)
                     shutil.move(mod_subdirectory, mod_destination)
@@ -477,10 +477,11 @@ class WorkshopTUI(App):
                     target_dir = (game_dir / "usermaps" / bo3_dir_name / "zone")
                 else:
                     target_dir = (game_dir / "mods" / bo3_dir_name / "zone")
-                target_dir.mkdir(parents=True, exist_ok=True)
             game_directory = Path(game_dir).expanduser()
             mod_destination = game_directory / target_dir
             update = mod_destination.exists() # Will give True if mod_destinaton.exists()
+            target_dir.mkdir(parents=True, exist_ok=True)
+
             if update: # So if mod_destination does exist then delete it, if not then don't
                 shutil.rmtree(mod_destination)
             shutil.move(root_downloaded_mod / str(workshopID), mod_destination)
@@ -489,9 +490,9 @@ class WorkshopTUI(App):
             if not batch:
                 self.call_from_thread(self.stop_progressbar)
             if update:
-                self.notify("Updated sucessfully!")
+                self.notify(f"[underline]{name_mod}[/underline] updated sucessfully!")
             else:
-                self.notify("Installed sucessfully!")
+                self.notify(f"[underline]{name_mod}[/underline] installed sucessfully!")
             self.refresh_table()
 
 
@@ -508,9 +509,9 @@ class WorkshopTUI(App):
             if not batch:
                 self.call_from_thread(self.stop_progressbar)
             if update:
-                self.notify("Updated sucessfully!")
+                self.notify(f"[underline]{name_mod}[/underline] updated sucessfully!")
             else:
-                self.notify("Installed sucessfully!")
+                self.notify(f"[underline]{name_mod}[/underline] installed sucessfully!")
             self.refresh_table()
     # Add this, without the next line, textual waits for on_mount to be finished before showing first frame
     @work(thread=True)
