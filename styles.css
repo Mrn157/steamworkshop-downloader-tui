@@ -8,6 +8,10 @@
 
 /* Root container */
 
+#items_progress_bar {
+    display: none; # Hide by default, activate it only when downing batches of mods
+}
+
 #progress_bar_container {
     display: none; # Hide progressbar container
     height: auto;
