@@ -8,8 +8,8 @@
 
 /* Root container */
 
-#progress_bar {
-    display: none; # Hide progressbar
+#progress_bar_container {
+    display: none; # Hide progressbar container
     height: auto;
 }
 

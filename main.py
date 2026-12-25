@@ -391,7 +391,11 @@ class WorkshopTUI(App):
             id="log_box"
         )
 
-        yield ProgressBar(total=100, show_eta=False, id="progress_bar")
+        yield Vertical(
+            Static(f"Loading...", id="progress_bar_mod_status"),
+            ProgressBar(total=100, show_eta=False, id="actual_progress_bar"),
+            id="progress_bar_container"
+        )
 
         yield Static(f"Downloading mods in: [underline]{mods_dir}[/underline]", id="display_current_dir_header")
         yield Static("Enter a workshop item ID or link:")
@@ -407,23 +411,26 @@ class WorkshopTUI(App):
             yield Static("Loading...",id="mod_counter", classes="modsituation") # Future additiona is to make a "1 mod out of date.""
 
     def start_progressbar(self):
-        bar = self.query_one("#progress_bar")
+        bar_container = self.query_one("#progress_bar_container")
+        bar_container.display = True
+        bar = self.query_one("#actual_progress_bar")
         self.query_one(PercentageStatus).display = False
         bar.update(total=None) # this makes it a looping progress bar than a 0-100%
-        bar.display = True # activate progress bar
 
     def stop_progressbar(self):
-        bar = self.query_one("#progress_bar")
-        bar.display = False
+        bar_container = self.query_one("#progress_bar_container")
+        bar_container.display = False
+        bar = self.query_one("#actual_progress_bar")
 
     def start_batch_progressbar(self, total_items):
-        bar = self.query_one("#progress_bar")
+        bar_container = self.query_one("#progress_bar_container")
+        bar_container.display = True
+        bar = self.query_one("#actual_progress_bar")
         self.query_one(PercentageStatus).display = True
         bar.update(total=total_items, progress=0) # makes the total be the total_items in a batch
-        bar.display = True
 
     def advance_progressbar(self):
-        self.query_one("#progress_bar").advance(1) # Advances by one like +=
+        self.query_one("#actual_progress_bar").advance(1) # Advances by one like +=
 
     def install_workshop_item(self, workshopID, update=False, batch=False): # update= for canceling installation and batch= for enabling batch progress bar functions
         if staging_directory.exists():
@@ -447,6 +454,8 @@ class WorkshopTUI(App):
             stderr=subprocess.STDOUT, # so errors will be in same pipe, so error logs will be visible in logs
             text=True,
         )
+
+        self.query_one("#progress_bar_mod_status").update(f"Installing {name_mod}...")
 
         for line in process.stdout:
             self.call_from_thread(self.write_log, line.rstrip()) #line.rstrip() to strip lines
