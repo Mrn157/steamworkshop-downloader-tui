@@ -30,8 +30,8 @@ class WorkshopTUI(App):
     TITLE = "Steam Workshop Downloader TUI by Mrn1"
 
     # For cancel download feature
-    current_process = None
-    cancel_requested = False
+    current_process = None # attaches to Popen
+    cancel_requested = False # will be True, when *drum roll* a request to cancel is evoked
 
     refreshing = False # Remember so I can stop refreshing if refreshing = True
     number_must_match = 0 # Remember for duplication bugs
@@ -89,9 +89,10 @@ class WorkshopTUI(App):
     def action_cancel_download(self):
         if self.current_process is not None:
             self.cancel_requested = True
+            self.notify("Cancelling download....", severity="warning")
             self.current_process.terminate()
-            self.notify("Cancelled download.")
-            self.stop_progressbar()
+        else:
+            self.notify("No mod is currently downloading.", severity="error")
 
 
     def action_toggle_logs(self):
@@ -178,8 +179,11 @@ class WorkshopTUI(App):
             # outdated_workshop_id will hold a value and loop through each value in the list
             for outdated_workshop_id in outdated_ids:
                 self.install_workshop_item(outdated_workshop_id, update=True, batch=True)
+                if self.cancel_requested: # each time for this for loop, which if a cancel request is evoked, if yes then cancel batch download
+                    break
                 self.call_from_thread(self.advance_progressbar)
-            self.notify("All outdated mods sucessfully updated!", severity="warning")
+            else: # This nested code in else will only run if for loop doesnt hit a break
+                self.notify("All outdated mods sucessfully updated!", severity="warning")
         self.call_from_thread(self.stop_progressbar)
 
         ########### END ############
@@ -198,9 +202,12 @@ class WorkshopTUI(App):
                 individual_mod = line.split("=", 1)[1]
                 self.install_workshop_item(individual_mod, batch=True)
                 self.call_from_thread(self.advance_progressbar)
+            if self.cancel_requested: # each time for this for loop, which if a cancel request is evoked, if yes then cancel batch download
+                break
+        else:
+            # Make it a warning to differentiate from other notifications
+            self.notify("Finished dowloading all mods in the list!", severity="warning")
         self.call_from_thread(self.stop_progressbar)
-        # Make it a warning to differentiate from other notifications
-        self.notify("Finished dowloading all mods in the list!", severity="warning")
 
     def check_action(self, action, parameters): # parameters for tuple, prevent error
         if action == "select_directory" and self.current_game != "Press [underline]g[/underline] to select a game preset":
@@ -492,7 +499,7 @@ class WorkshopTUI(App):
         self.query_one("#items_progress_bar").advance(1) # Advances by one like +=
 
     def install_workshop_item(self, workshopID, update=False, batch=False): # update= for canceling installation and batch= for enabling batch progress bar functions
-        self.cancel_requested = False # for cancel download feature false means what the variable says
+        self.cancel_requested = False # for cancel download feature, each time installworkshopitem cancel request is false initially.
         if staging_directory.exists():
             shutil.rmtree(staging_directory) # Remember that this fixed corrupted/malfunctioning staging directory
         time_updated = str(get_time_of_mod(workshopID))
@@ -526,6 +533,12 @@ class WorkshopTUI(App):
 
         self.current_process.wait() # remember that we're using popen and not run,  this makes it so behave like run, to make sure steacmd finishsd before the other code runws
         self.current_process = None  # when the wait finishes meaning popen finishes, run
+        if self.cancel_requested:
+            if staging_directory.exists():
+                shutil.rmtree(staging_directory)
+            self.notify("Downloaded cancelled.")
+            self.call_from_thread(self.stop_progressbar)
+            return
 
         root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(workshopID)
         if appID == 108600: # Project Zomboid
