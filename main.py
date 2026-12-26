@@ -425,6 +425,7 @@ class WorkshopTUI(App):
         yield Vertical(
             Static(f"Loading...", id="progress_bar_mod_status"),
             Static(f"Speed: 0.00MB/s", id="progress_bar_mod_speed_status"),
+            Static(f"Progress: 0/0MB", id="progress_bar_status_out_of"),
             ProgressBar(total=100, show_eta=False, id="actual_progress_bar"),
             Static("Percentage of the mods in the batch done:", id="items_progress_bar_status"),
             ProgressBar(show_eta=False, id="items_progress_bar"),
@@ -450,6 +451,36 @@ class WorkshopTUI(App):
     def set_speed_status(self, mb_per_sec): # the current speed: N/A
         self.query_one("#progress_bar_mod_speed_status").update(f"Speed: {mb_per_sec:.2f}MB/s")
 
+    def set_out_of_status(self, current, workshopID):
+        size = get_size_of_mod(workshopID)
+        to_mb = size / (1024 * 1024)
+        self.query_one("#progress_bar_status_out_of").update(f"Progress: {current:.2f}/{to_mb:.2f}")
+
+    @work(thread=True)
+    def track_download_progress_out_of(self, process, appID, workshopID, total_bytes):
+        if total_bytes == 0:
+            self.notify("Error. Hiding 'Out Of' status widget")
+            self.query_one("#progress_bar_status_out_of").display = False
+            return
+        else:
+            self.query_one("#progress_bar_status_out_of").display = True
+        dl_dir = staging_directory / "steamapps" / "workshop" / "downloads" / str(appID) / str(workshopID)
+        last_bytes = 0
+        while process.poll() is None: # None = subprocess Popen is  runbning
+            downloaded_bytes = 0 # downloaded bytes per 0.5 second
+            if dl_dir.exists():
+                for item in dl_dir.rglob("*"):
+                    if item.is_file():
+                        # downloaded_bytes is the directories total size, but it changes because yk its downloading
+                        downloaded_bytes += item.stat().st_size # st_size ges the size of a file in bytes
+                self.set_progress(downloaded_bytes)
+                bytes_per_sec = (downloaded_bytes + last_bytes) / 1 # get the difference of the old new size vs the previous directory size e.g (3 - 2) / 0.5
+                mb_per_sec = bytes_per_sec / (1024 * 1024) # how u calculate bytes > mb
+                last_bytes = downloaded_bytes
+                current = mb_per_sec
+                self.set_out_of_status(current, workshopID)
+                time.sleep(1.0) # to make it not rapidly change the download
+
 
     @work(thread=True)
     def track_download_progress(self, process, appID, workshopID, total_bytes):
@@ -468,7 +499,7 @@ class WorkshopTUI(App):
                         # downloaded_bytes is the directories total size, but it changes because yk its downloading
                         downloaded_bytes += item.stat().st_size # st_size ges the size of a file in bytes
                 self.call_from_thread(self.set_progress, downloaded_bytes)
-                bytes_per_sec = (downloaded_bytes - last_bytes) / 0.5 # get the difference of the old new size vs the previous directory size e.g (3 - 2) / 0.5
+                bytes_per_sec = (downloaded_bytes - last_bytes) / 1 # get the difference of the old new size vs the previous directory size e.g (3 - 2) / 0.5
                 mb_per_sec = bytes_per_sec / (1024 * 1024) # how u calculate bytes > mb
                 last_bytes = downloaded_bytes
                 self.call_from_thread(self.set_speed_status, mb_per_sec)
@@ -534,6 +565,7 @@ class WorkshopTUI(App):
             self.query_one("#items_progress_bar_status").display = False
 
         self.call_from_thread(self.track_download_progress, self.current_process, appID, workshopID, get_size_of_mod(workshopID))
+        self.call_from_thread(self.track_download_progress_out_of, self.current_process, appID, workshopID, get_size_of_mod(workshopID))
 
         self.query_one("#progress_bar_mod_status").update(f"Downloading {name_mod}...")
 
