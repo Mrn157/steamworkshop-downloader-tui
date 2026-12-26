@@ -462,8 +462,10 @@ class WorkshopTUI(App):
         bar_container = self.query_one("#progress_bar_container")
         bar_container.display = True
         bar = self.query_one("#actual_progress_bar")
+        speed_status = self.query_one("#progress_bar_mod_speed_status")
         self.query_one(PercentageStatus).display = False
         bar.update(total=None) # this makes it a looping progress bar than a 0-100%
+        speed_status.update("Speed: N/A")
 
     def stop_progressbar(self):
         bar_container = self.query_one("#progress_bar_container")
@@ -554,7 +556,7 @@ class WorkshopTUI(App):
             workshop_json = root_downloaded_mod / str(workshopID) / "workshop.json"
             if workshop_json.is_file():
                 bo3_mod_data = json.loads(workshop_json.read_text(errors="ignore"))
-                bo3_type = bo3_mod_data.get("Type", "mod").lower() # return "mod" is there as a failsale (misery signals)
+                bo3_type = bo3_mod_data.get("Type", "mod").lower() # return "mod" is there as a failsafe (misery signals)
                 bo3_dir_name = bo3_mod_data.get("FolderName")
                 if bo3_type == "map":
                     target_dir = (game_dir / "usermaps" / bo3_dir_name / "zone")
