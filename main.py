@@ -454,7 +454,7 @@ class WorkshopTUI(App):
     def set_out_of_status(self, current, workshopID):
         size = get_size_of_mod(workshopID)
         to_mb = size / (1024 * 1024)
-        self.query_one("#progress_bar_status_out_of").update(f"Progress: {current:.2f}/{to_mb:.2f}")
+        self.query_one("#progress_bar_status_out_of").update(f"Progress: {current:.2f}MB/{to_mb:.2f}MB")
 
     @work(thread=True)
     def track_download_progress_out_of(self, process, appID, workshopID, total_bytes):
@@ -473,10 +473,7 @@ class WorkshopTUI(App):
                     if item.is_file():
                         # downloaded_bytes is the directories total size, but it changes because yk its downloading
                         downloaded_bytes += item.stat().st_size # st_size ges the size of a file in bytes
-                self.set_progress(downloaded_bytes)
-                bytes_per_sec = (downloaded_bytes + last_bytes) / 1 # get the difference of the old new size vs the previous directory size e.g (3 - 2) / 0.5
-                mb_per_sec = bytes_per_sec / (1024 * 1024) # how u calculate bytes > mb
-                last_bytes = downloaded_bytes
+                mb_per_sec = downloaded_bytes / (1024 * 1024) # how u calculate bytes > mb
                 current = mb_per_sec
                 self.set_out_of_status(current, workshopID)
                 time.sleep(1.0) # to make it not rapidly change the download
