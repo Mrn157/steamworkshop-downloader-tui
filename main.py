@@ -310,7 +310,15 @@ class WorkshopTUI(App):
                     total_mods += 1
         output = "\n".join(export_lines) # \n to indiciate new line, to seperate, .join makes the whole list (export_lines) into a single string
         list_path = (mods_dir / "mods.txt")
-        (mods_dir / "mods.txt").write_text(output)
+        if not (mods_dir / "mods.txt").is_file():
+            (mods_dir / "mods.txt").write_text(output)
+        else:
+            if list_path.is_file():
+                count = 2 # mods.txt = 1 mods_2 = 2 so start with 2
+                while (mods_dir / f"mods_{count}.txt").exists():
+                    count += 1 # will stop adding to count once it loops to a mods_X number that doesnt exist
+                list_path = (mods_dir / f"mods_{count}.txt")
+                list_path.write_text(output)
         self.notify(f"{total_mods} mods exported! File exported to: {list_path}\nPress [underline]o[/underline] to open the directory", timeout=4)
 
 
