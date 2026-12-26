@@ -61,7 +61,7 @@ class WorkshopTUI(App):
         ("u", "update", "Update"),
         ("x", "uninstall", "Uninstall"),
         ("r", "refresh", "Refresh"),
-        ("i", "select_list", "Install List"),
+        ("d", "select_list", "Download List"),
         ("e", "export_list", "Export List"),
         ("g", "game_preset", "Select game preset"),
         ("c", "cancel_download", "Cancel download"),
@@ -71,6 +71,7 @@ class WorkshopTUI(App):
         ("O", "open_selected_mod_directory_fm", "Open mod directory"),
         ("space", "select_mods", "Select"),
         ("v", "toggle_logs", "Toggle logs"),
+        ("i", "open_mod_information", "Mod Information"),
         Binding("j", "move_down", "Move down in the mod list", show=False), # remember show=False makes it so the footer doesnt display the keybind
         Binding("k", "move_up", "Move up in the mod list", show=False),
         Binding("h", "move_left", "Move left in the mod list", show=False),
@@ -85,6 +86,12 @@ class WorkshopTUI(App):
     ################
     # ACTION STUFF #
     ################
+
+    def action_open_mod_information(self):
+        table = self.query_one(DataTable)
+        get = table.get_row_at(table.cursor_row)
+        workshopID = get[3]
+        self.notify(workshopID)
 
     def action_cancel_download(self):
         if self.current_process is not None:

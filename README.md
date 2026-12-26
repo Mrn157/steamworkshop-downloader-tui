@@ -27,7 +27,8 @@ The image below shows the progress of the TUI when this was commited.
 | <kbd>x</kbd> | Uninstalls selected mod/s |
 | <kbd>r</kbd> | Refresh mod list |
 | <kbd>Shift</kbd> + <kbd>U</kbd> | Updates all outdated mods |
-| <kbd>i</kbd> | Installs all the mods in a file list |
+| <kbd>d</kbd> | Installs all the mods in a file list |
+| <kbd>i</kbd> | Open mod information (WIP) |
 | <kbd>e</kbd> | Exports all the mods in the directory into a file list |
 | <kbd>C</kbd> | Opens a menu where you can select a directory |
 | <kbd>c</kbd> | Cancel download |
