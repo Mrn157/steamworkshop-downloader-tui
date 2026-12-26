@@ -66,7 +66,7 @@ class WorkshopTUI(App):
         ("g", "game_preset", "Select game preset"),
         ("c", "cancel_download", "Cancel download"),
         ("C", "select_directory", "Select game directory"),
-        ("c", "game_preset_select_directory", "Change game preset's game directory"),
+        ("C", "game_preset_select_directory", "Change game preset's game directory"),
         ("o", "open_mods_directory_fm", "Open game directory"),
         ("O", "open_selected_mod_directory_fm", "Open mod directory"),
         ("space", "select_mods", "Select"),
@@ -210,7 +210,7 @@ class WorkshopTUI(App):
         self.call_from_thread(self.stop_progressbar)
 
     def check_action(self, action, parameters): # parameters for tuple, prevent error
-        if action == "select_directory" and self.current_game != "Press [underline]g[/underline] to select a game preset":
+        if action == "select_directory" and self.current_game != "Default":
             return None # Hide keybind and disable
         return True # Keep
     #######################
