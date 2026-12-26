@@ -30,6 +30,7 @@ The image below shows the progress of the TUI when this was commited.
 | <kbd>i</kbd> | Installs all the mods in a file list |
 | <kbd>e</kbd> | Exports all the mods in the directory into a file list |
 | <kbd>c</kbd> | Opens a menu where you can select a directory |
+| <kbd>C</kbd> | Cancel download |
 | <kbd>o</kbd> | Opens the current mod directory in the file manager. |
 | <kbd>O</kbd> | Opens the current mod's directory in the file manager. |
 | <kbd>space</kbd> | Selects a mod, for uninstaller/updating selected mods |
