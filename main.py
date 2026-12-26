@@ -91,7 +91,10 @@ class WorkshopTUI(App):
         table = self.query_one(DataTable)
         get = table.get_row_at(table.cursor_row)
         workshopID = get[3]
-        self.notify(workshopID)
+        if workshopID == "-":
+            self.notify("Error, ID is invalid.", severity="error")
+        else:
+            self.notify(workshopID)
 
     def action_cancel_download(self):
         if self.current_process is not None:
