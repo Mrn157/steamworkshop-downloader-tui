@@ -29,6 +29,10 @@ from dialogs import DirectoryDialog, InstallFromListDialog, GameDialog, GamePres
 class WorkshopTUI(App):
     TITLE = "Steam Workshop Downloader TUI by Mrn1"
 
+    # For cancel download feature
+    current_process = None
+    cancel_requested = False
+
     refreshing = False # Remember so I can stop refreshing if refreshing = True
     number_must_match = 0 # Remember for duplication bugs
     selected_mods = set() # Remember for selecting mods
@@ -60,6 +64,7 @@ class WorkshopTUI(App):
         ("i", "select_list", "Install List"),
         ("e", "export_list", "Export List"),
         ("g", "game_preset", "Select game preset"),
+        ("C", "cancel_download", "Cancel download"),
         ("c", "select_directory", "Select game directory"),
         ("c", "game_preset_select_directory", "Change game preset's game directory"),
         ("o", "open_mods_directory_fm", "Open game directory"),
@@ -80,6 +85,14 @@ class WorkshopTUI(App):
     ################
     # ACTION STUFF #
     ################
+
+    def action_cancel_download(self):
+        if self.current_process is not None:
+            self.cancel_requested = True
+            self.current_process.terminate()
+            self.notify("Cancelled download.")
+            self.stop_progressbar()
+
 
     def action_toggle_logs(self):
         log_box = self.query_one("#log_box")
@@ -431,7 +444,7 @@ class WorkshopTUI(App):
         dl_dir = staging_directory / "steamapps" / "workshop" / "downloads" / str(appID) / str(workshopID)
         self.call_from_thread(self.start_progressbar, total_bytes)
         last_bytes = 0 # this is default, varialbe will be used for remembering the amount downloaded in the 0.5 time frame
-        while process.poll() is None:
+        while process.poll() is None: # None = subprocess Popen is  runbning
             downloaded_bytes = 0 # downloaded bytes per 0.5 second
             if dl_dir.exists():
                 for item in dl_dir.rglob("*"):
@@ -477,6 +490,7 @@ class WorkshopTUI(App):
         self.query_one("#items_progress_bar").advance(1) # Advances by one like +=
 
     def install_workshop_item(self, workshopID, update=False, batch=False): # update= for canceling installation and batch= for enabling batch progress bar functions
+        self.cancel_requested = False # for cancel download feature false means what the variable says
         if staging_directory.exists():
             shutil.rmtree(staging_directory) # Remember that this fixed corrupted/malfunctioning staging directory
         time_updated = str(get_time_of_mod(workshopID))
@@ -490,7 +504,7 @@ class WorkshopTUI(App):
         else:
             self.notify(f"Attempting to download [underline]{name_mod}[/underline].")
 
-        process = subprocess.Popen(
+        self.current_process = subprocess.Popen(
             [steamcmd, "+force_install_dir", str(staging_directory),
              "+login", "anonymous", "+workshop_download_item", str(appID), str(workshopID), "+quit"],
             stdout=subprocess.PIPE,
@@ -501,14 +515,15 @@ class WorkshopTUI(App):
             self.query_one("#items_progress_bar").display = False
             self.query_one("#items_progress_bar_status").display = False
 
-        self.call_from_thread(self.track_download_progress, process, appID, workshopID, get_size_of_mod(workshopID))
+        self.call_from_thread(self.track_download_progress, self.current_process, appID, workshopID, get_size_of_mod(workshopID))
 
         self.query_one("#progress_bar_mod_status").update(f"Downloading {name_mod}...")
 
-        for line in process.stdout:
+        for line in self.current_process.stdout:
             self.call_from_thread(self.write_log, line.rstrip()) #line.rstrip() to strip lines
 
-        process.wait() # remember that we're using popen and not run,  this makes it so behave like run, to make sure steacmd finishsd before the other code runws
+        self.current_process.wait() # remember that we're using popen and not run,  this makes it so behave like run, to make sure steacmd finishsd before the other code runws
+        self.current_process = None  # when the wait finishes meaning popen finishes, run
 
         root_downloaded_mod = staging_directory / "steamapps" / "workshop" / "content" / str(appID) / str(workshopID)
         if appID == 108600: # Project Zomboid
