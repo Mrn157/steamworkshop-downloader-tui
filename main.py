@@ -27,7 +27,7 @@ from dialogs import DirectoryDialog, InstallFromListDialog, GameDialog, GamePres
 #######
 
 class WorkshopTUI(App):
-    TITLE = "Steam Workshop Downloader TUI by Mrn1"
+    TITLE = "SWDT Version 3 WIP by Mrn1"
 
     # For cancel download feature
     current_process = None # attaches to Popen
@@ -459,7 +459,7 @@ class WorkshopTUI(App):
     @work(thread=True)
     def track_download_progress_out_of(self, process, appID, workshopID, total_bytes):
         if total_bytes == 0:
-            self.notify("Error. Hiding 'Out Of' status widget")
+            self.notify("Hid 'Out Of' status widget due to api file_size inaccuracy.", severity="error")
             self.query_one("#progress_bar_status_out_of").display = False
             return
         else:
