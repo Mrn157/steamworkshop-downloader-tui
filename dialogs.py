@@ -71,6 +71,7 @@ class GameDialog(ModalScreen):
             Button("Project Zomboid (108600)", id="pz_preset"),
             Button("Black Ops III (311210)", id="bo3_preset"),
             Button("Others (Automatic)", id="custom_preset"),
+            Button("Default", id="default_preset"),
             Button("Cancel", id="game_cancel_button")
         )
 
@@ -84,6 +85,8 @@ class GameDialog(ModalScreen):
             self.dismiss(("Black Ops III", "311210"))
         elif event.button.id == "custom_preset":
             self.dismiss(("Custom", "Automatic"))
+        elif event.button.id == "default_preset":
+            self.dismiss(("Default", "Automatic"))
 
 class GamePresetDirectoryDialog(ModalScreen):
 

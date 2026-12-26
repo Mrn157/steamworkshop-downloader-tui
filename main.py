@@ -248,7 +248,8 @@ class WorkshopTUI(App):
                         mods_dir = Path((config_dir / "custom").read_text().strip())
                     else:
                         self.action_game_preset_select_directory()
-
+                elif self.current_game == "Default":
+                    mods_dir = (config_dir / "mods")
                     self.query_one("#display_current_dir_header").update(f"Downloading mods in: [underline]{mods_dir}[/underline]")
                 self.refresh_bindings() # check_action
                 self.refresh_table()
