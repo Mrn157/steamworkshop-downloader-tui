@@ -160,11 +160,4 @@ What I first started on in my project, now it is launchable through --cli flag.
 
 ## AI Disclosure
 
-I have used AI for guided learning. To be clear, I have used it as a tutor, I have not copy pasted
-any AI code in my project. For example, I can ask it how to do something, but I cannot copy-paste
-their code to my project. I try to learn or know how their solution works. I have also used AI for 
-help in fixing bugs or unwanted actions, and have asked how to implement something or stuff. Earlier
-while learning Python/Textual (before sometime in December, 26, 2026), I allowed myself
-to type and adapt small helper/syntax examples for my program from AI explanations, I tried to learn how they worked either before or after, maybe both, typing them up. I saw a conversation about AI suggested code in Slack. I think im really sorry if
-i violated a rule/s. 'll plan to stop using like those kind of AI code snippets
-completely and now will only ask for plain english explanations and debugging hints.
+I have used AI for guided learning. To be clear, I have used it as a tutor, I have not copy pasted any AI code in my project. For example, I can ask it how to do something, but I cannot copy-paste their code to my project. I try to learn or know how their solution works. I have also used AI for help in fixing bugs or unwanted actions, and have asked how to implement something or stuff. Earlier while learning Python/Textual (before sometime in December, 26, 2026), I allowed myself to type and adapt small helper/syntax examples for my program from AI explanations, I tried to learn how they worked either before or after, maybe both, typing them up. I saw a conversation about AI suggested code in Slack. I think im really sorry if i violated a rule/s. 'll plan to stop using like those kind of AI code snippets completely if asked +  will only ask for plain english explanations and debugging hints if asked.
